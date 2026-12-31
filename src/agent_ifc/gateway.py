@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from .audit import Receipt
 from .core import Decision, Readers, Snapshot, SourceRef, Verdict, decide
-from .core.provenance import Node
+from .core.provenance import Edge, Graph, Kind, Node
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,12 +106,18 @@ class Directory:
             (name, doc.version): doc.readers for name, doc in self.sources.items()
         }
 
-    def at_read(self, name: str) -> SourceRef:
+    def at_read(self, graph: Graph, name: str) -> Node:
         """Freeze both the source ceiling and the rights active at this read."""
         doc = self.sources[name]
         live = self.current.get((name, doc.version))
-        readers = None if live is None or doc.readers is None else doc.readers.intersect(live)
-        return SourceRef(name, doc.version, readers)
+        if live is None or doc.readers is None:
+            # Preserve a known prohibition even if the other lookup failed.
+            known = doc.readers if live is None else live
+            ref = graph.source(SourceRef(name, doc.version, known))
+            return graph.derive("partial_acl", (
+                Edge(Kind.DATA, ref), Edge(Kind.STATE, graph.unknown()),
+            ))
+        return graph.source(SourceRef(name, doc.version, doc.readers.intersect(live)))
 
     def check(self, node: Node, route: str, *, inference: bool = False) -> Decision:
         target = self.routes[route]

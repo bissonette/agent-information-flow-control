@@ -64,20 +64,23 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             previous[0][0].inspect(previous[0][1])
 
     async def test_trigger_and_document_retain_rights_as_of_actual_read(self) -> None:
+        async def run_case(name: str) -> None:
+            doc = SOURCES[name]
+
+            async def handler(job: Job) -> None:
+                job.input("private")
+                runtime.set_rights(name, doc.version, ALL)
+                await job.dispatch(job.input("template"))
+
+            runtime = app(handler, STAFF)
+            runtime.set_rights(name, doc.version, A)
+            result = await runtime.run(PLAN)
+            self.assertEqual(result.decisions[0].verdict, Verdict.DENY)
+            self.assertFalse(result.deliveries)
+
         for name in ("private", "start"):
             with self.subTest(source=name):
-                doc = SOURCES[name]
-
-                async def handler(job: Job, key: str = name, version: str = doc.version) -> None:
-                    job.input("private")
-                    runtime.set_rights(key, version, ALL)
-                    await job.dispatch(job.input("template"))
-
-                runtime = app(handler, STAFF)
-                runtime.set_rights(name, doc.version, A)
-                result = await runtime.run(PLAN)
-                self.assertEqual(result.decisions[0].verdict, Verdict.DENY)
-                self.assertFalse(result.deliveries)
+                await run_case(name)
 
     async def test_unknown_at_read_is_not_cured_by_later_rights(self) -> None:
         async def handler(job: Job) -> None:
@@ -110,6 +113,17 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         action = result.graph.get(result.events[-1].node_id)
         context = next(e.parent for e in action.parents if e.kind == Kind.CONTROL)
         self.assertEqual(context.operation, "worker_failed")
+
+    async def test_missing_live_rights_cannot_erase_a_known_ceiling(self) -> None:
+        async def handler(job: Job) -> None:
+            await job.dispatch(job.input("private"))
+
+        runtime = app(handler, ALL)
+        runtime.set_rights("private", "v7", None)
+        result = await runtime.run(PLAN)
+        self.assertEqual(result.decisions[0].verdict, Verdict.DENY)
+        self.assertIn("INCOMPLETE_PROVENANCE", result.decisions[0].reasons)
+        self.assertFalse(result.deliveries)
 
     async def test_program_counter_on_two_nested_delegations(self) -> None:
         def leaf(job: Job, args: tuple[Value, ...]) -> Value:

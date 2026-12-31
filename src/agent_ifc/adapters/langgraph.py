@@ -89,6 +89,7 @@ def _invoke(job: Job, value: Value, steps: tuple[_Transform, ...]) -> Value:
             {"ref": value},
             config={"callbacks": [], "recursion_limit": len(steps) + 2},
         )
-    if position != len(steps) or not isinstance(output, dict) or output.get("ref") is not current:
+    returned: object = output.get("ref") if isinstance(output, dict) else None
+    if position != len(steps) or returned is not current:
         raise AdapterError("unexpected graph output")
     return current

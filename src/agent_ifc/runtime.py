@@ -117,8 +117,7 @@ class Job:
             raise PermissionError("input not declared")
         directory = self._run.gateway.directory
         doc = directory.sources[name]
-        ref = directory.at_read(name)
-        source = self._run.graph.source(ref)
+        source = directory.at_read(self._run.graph, name)
         self._step("read", Edge(Kind.DATA, source))
         return self._remember(doc.text, source)
 
@@ -240,7 +239,7 @@ class Runtime:
         self._directory.routes[name] = route
 
     async def _invoke(self, run: _Run, spec: JobSpec) -> None:
-        activation = run.graph.source(self._directory.at_read(spec.trigger))
+        activation = self._directory.at_read(run.graph, spec.trigger)
         job = Job(run, spec, activation)
         try:
             async with asyncio.timeout(spec.timeout):
