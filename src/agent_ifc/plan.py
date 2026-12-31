@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 _CODE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*")
 _REQUIRED = {"name", "trigger", "inputs", "handler", "route", "isolation"}
-_ALLOWED = _REQUIRED | {"required", "timeout"}
+_ALLOWED = _REQUIRED | {"required", "timeout", "max_delegations", "max_inferences"}
 
 
 def _check_code(field: str, value: str) -> None:
@@ -27,7 +27,11 @@ def _check_code(field: str, value: str) -> None:
 
 @dataclass(frozen=True, slots=True)
 class JobSpec:
-    """One trigger, one isolated context and a fixed destination."""
+    """One trigger, one isolated context and a fixed destination.
+
+    Limits count attempted calls across the entire job tree. Omit a limit
+    for unlimited attempts, or set it to zero to disable that operation.
+    """
 
     name: str
     trigger: str
@@ -37,6 +41,8 @@ class JobSpec:
     isolation: str
     required: int = 1
     timeout: float = 30.0
+    max_delegations: int | None = None
+    max_inferences: int | None = None
 
     def __post_init__(self) -> None:
         _check_code("name", self.name)
@@ -63,6 +69,16 @@ class JobSpec:
         if not math.isfinite(seconds) or seconds <= 0:
             raise ValueError("timeout must be positive and finite")
         object.__setattr__(self, "timeout", seconds)
+        for field, limit in (
+            ("max_delegations", self.max_delegations),
+            ("max_inferences", self.max_inferences),
+        ):
+            if limit is None:
+                continue
+            if type(limit) is not int:
+                raise TypeError(f"{field} must be an integer or None")
+            if limit < 0:
+                raise ValueError(f"{field} must be nonnegative")
 
 
 def _parse_job(item: object) -> JobSpec:

@@ -58,6 +58,16 @@ class FlowBlocked(PermissionError):
         self.decision = decision
 
 
+class BudgetExceeded(RuntimeError):
+    """A root job has exhausted its attempt limit for this operation."""
+
+    def __init__(self, resource: str, limit: int, node_id: str) -> None:
+        super().__init__(f"max_{resource} exhausted")
+        self.resource = resource
+        self.limit = limit
+        self.node_id = node_id
+
+
 @dataclass(slots=True)
 class _Run:
     graph: Graph
@@ -69,11 +79,16 @@ class _Run:
 class Job:
     """Bound to a single invocation. Use Runtime.run to create root jobs."""
 
-    def __init__(self, run: _Run, spec: JobSpec, activation: Node, *, child: bool = False) -> None:
+    def __init__(
+        self, run: _Run, spec: JobSpec, activation: Node, *, parent: Job | None = None
+    ) -> None:
         self._run = run
         self._spec = spec
         self._context = activation
-        self._child = child
+        self._child = parent is not None
+        self._attempts: dict[str, int] = (
+            parent._attempts if parent is not None else {"delegations": 0, "inferences": 0}
+        )
         self._values: dict[Value, tuple[str, Node]] = {}
         self._closed = False
         self._attempted = False
@@ -81,6 +96,16 @@ class Job:
     def _active(self) -> None:
         if self._closed:
             raise RuntimeError("job has ended")
+
+    def _charge(self, resource: str, limit: int | None) -> None:
+        """Charge before validation or callbacks. Failed attempts are never refunded."""
+        self._active()
+        if limit is None:
+            return
+        if self._attempts[resource] >= limit:
+            node = self._step(f"budget_exhausted.{resource}")
+            raise BudgetExceeded(resource, limit, node.id)
+        self._attempts[resource] += 1
 
     def _close(self) -> None:
         self._closed = True
@@ -147,12 +172,12 @@ class Job:
         The child has no direct source, provider or delivery permissions. Parent
         activation influences even a zero-argument child and an error return.
         """
-        self._active()
+        self._charge("delegations", self._spec.max_delegations)
         if name not in self._run.delegates:
             raise PermissionError("worker not registered")
         texts, edges = self._extract(values)
         spawn = self._run.graph.derive("delegate", (Edge(Kind.SPAWN, self._context), *edges))
-        child = Job(self._run, self._spec, spawn, child=True)
+        child = Job(self._run, self._spec, spawn, parent=self)
         args = tuple(child._remember(t, e.parent) for t, e in zip(texts, edges, strict=True))
         try:
             returned = self._run.delegates[name](child, args)
@@ -171,7 +196,7 @@ class Job:
         The trusted application binds fn to route. fn must send exactly its
         arguments and no hidden private state. Inference is logged separately.
         """
-        self._active()
+        self._charge("inferences", self._spec.max_inferences)
         gateway = self._run.gateway
         if self._child or route not in gateway.directory.routes:
             raise PermissionError("provider not registered for this job")
