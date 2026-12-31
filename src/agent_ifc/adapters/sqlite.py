@@ -59,8 +59,12 @@ def _check(db: sqlite3.Connection) -> None:
         raise ValueError("invalid mailbox")
 
 
-class SQLiteReceiver:
-    """Create a new file or reopen a verified mailbox. No live handles are retained."""
+class _SQLiteStore:
+    """Verified local storage. Each database format owns its exact set of tables."""
+
+    _version: int
+    _tables: tuple[str, ...]
+    _recover_on_read = False
 
     def __init__(self, path: Path) -> None:
         if not isinstance(path, Path):
@@ -84,7 +88,9 @@ class SQLiteReceiver:
         write: bool = False,
         create: bool = False,
     ) -> _T:
-        mode = "rw" if write or create else "ro"
+        # A workflow may need SQLite to roll back a hot journal even for
+        # the very first SELECT after a process dies. Never recreate a lost file.
+        mode = "rw" if write or create or self._recover_on_read else "ro"
         uri = f"{self._path.as_uri()}?mode={mode}"
         try:
             with closing(sqlite3.connect(uri, uri=True, isolation_level=None, timeout=0)) as db, db:
@@ -95,15 +101,17 @@ class SQLiteReceiver:
                 # the empty file before taking a write lock during creation.
                 db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
                 if create and db.execute("PRAGMA page_count").fetchone() == (0,):
-                    db.execute(_SCHEMA)
+                    for statement in self._tables:
+                        db.execute(statement)
                     db.execute(f"PRAGMA application_id = {_APP_ID}")
-                    db.execute("PRAGMA user_version = 1")
+                    db.execute(f"PRAGMA user_version = {self._version}")
                 # Check inside every transaction in case the file has been replaced.
                 if (
                     db.execute("PRAGMA application_id").fetchone() != (_APP_ID,)
-                    or db.execute("PRAGMA user_version").fetchone() != (1,)
-                    or db.execute("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL").fetchall()
-                    != [(_SCHEMA,)]
+                    or db.execute("PRAGMA user_version").fetchone() != (self._version,)
+                    or db.execute(
+                        "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY rowid"
+                    ).fetchall() != [(sql,) for sql in self._tables]
                 ):
                     raise ValueError("unrecognized mailbox")
                 return action(db)
@@ -111,6 +119,13 @@ class SQLiteReceiver:
             # Driver errors, malformed records and callback errors can contain private text.
             pass
         raise AdapterError("mailbox transaction failed")
+
+
+class SQLiteReceiver(_SQLiteStore):
+    """Create a new file or reopen a verified mailbox. No live handles are retained."""
+
+    _version = 1
+    _tables = (_SCHEMA,)
 
     def accept(self, effect: Delivery, permit: Callable[[], bool]) -> None:
         """Lock before checking uniqueness, then authorize immediately before writing."""

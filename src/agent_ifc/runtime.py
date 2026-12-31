@@ -16,7 +16,17 @@ from uuid import uuid4
 from .audit import Obligation, Receipt, Report, reconcile
 from .core import Decision, Readers, SourceRef, Verdict
 from .core.provenance import Edge, Graph, Kind, Node
-from .gateway import Delivery, Directory, Document, Event, Gateway, MemoryReceiver, Receiver, Route
+from .gateway import (
+    Delivery,
+    Directory,
+    Document,
+    Event,
+    Gateway,
+    MemoryReceiver,
+    Receiver,
+    Route,
+    Transport,
+)
 from .plan import JobSpec, Plan
 
 
@@ -301,6 +311,17 @@ class Runtime:
                 await self._handlers[spec.handler](job)
         finally:
             job._close()
+
+    async def _run_claimed(self, spec: JobSpec, sink: Transport) -> Decision | None:
+        """One validated, durably claimed job. Its local store reconciles the full plan."""
+        gateway = Gateway(self._directory, sink)
+        run = _Run(Graph(), gateway, self._delegates, self._delegate_inputs)
+        await self._invoke(run, spec)
+        if run.decisions:
+            return run.decisions[0]
+        if gateway.events:
+            raise RuntimeError("dispatch did not produce a decision")
+        return None
 
     async def run(self, plan: Plan) -> Result:
         """Execute all roots independently. A caller cancellation still propagates."""

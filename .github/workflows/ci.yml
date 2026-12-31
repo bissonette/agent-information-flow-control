@@ -47,6 +47,7 @@ jobs:
           python examples/tournament.py
           python -m examples.explain
           python -m examples.child_review
+          python -m examples.recovery
       - name: Build distribution and check a dependency-free installation
         if: matrix.python == '3.12'
         run: |
@@ -55,6 +56,7 @@ jobs:
           .venv-smoke/bin/python -m pip install --no-deps dist/*.whl
           .venv-smoke/bin/python examples/tournament.py
           .venv-smoke/bin/python -m examples.child_review
+          .venv-smoke/bin/python -m examples.recovery
           mkdir -p .venv-smoke/source
           tar -xzf dist/*.tar.gz -C .venv-smoke/source --strip-components=1
           (cd .venv-smoke/source && ../bin/python -m benchmarks.workflows)

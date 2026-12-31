@@ -70,8 +70,11 @@ class NotDelivered(Exception):
     """Transport guarantees that no effect occurred. Eligible for one fresh check."""
 
 
-class Receiver(Protocol):
+class Transport(Protocol):
     def accept(self, effect: Delivery, permit: Callable[[], bool]) -> None: ...
+
+
+class Receiver(Transport, Protocol):
     def records(self, run_id: str) -> tuple[tuple[Delivery, Receipt], ...]: ...
 
 
@@ -135,7 +138,7 @@ class Directory:
 
 
 class Gateway:
-    def __init__(self, directory: Directory, receiver: Receiver) -> None:
+    def __init__(self, directory: Directory, receiver: Transport) -> None:
         self.directory = directory
         self.receiver = receiver
         self.run_id = uuid4().hex
