@@ -1,0 +1,44 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install package and development extras
+        run: python -m pip install -e '.[dev,langgraph]'
+      - name: Run unit and adapter tests
+        run: python -m pytest -q -rs
+      - name: Check both paired suites and the example
+        run: |
+          python ifc_lab.py --test
+          python -m benchmarks.paired
+          python -m benchmarks.support
+          python examples/tournament.py
+      - name: Build distribution and check a dependency-free installation
+        if: matrix.python == '3.12'
+        run: |
+          python -m build
+          python -m venv .venv-smoke
+          .venv-smoke/bin/python -m pip install --no-deps dist/*.whl
+          .venv-smoke/bin/python examples/tournament.py
+      - name: Check package types
+        if: matrix.python == '3.12'
+        run: python -m mypy
+      - name: Lint library and tests
+        if: always() && matrix.python == '3.12'
+        run: python -m ruff check src tests benchmarks examples
