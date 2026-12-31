@@ -66,6 +66,26 @@ scenarios. The runtime stopped all 18 forbidden proposals. It also withheld
 restored those deliveries. In an offline replay, dropping the worker's final
 context would allow 10 forbidden proposals through.
 
+## What if the process exits just after sending?
+
+Run `python -m examples.recovery`. A disposable process writes a schedule
+into SQLite, then exits before the handler returns. On restart the original
+receipt survives. Access to the pending private review has changed, so the
+gateway stops the second message.
+
+```text
+reopened  release=COMMITTED  review=PENDING  receipts=1
+resumed   release=COMMITTED  review=DENIED  receipts=1
+repeated  release=COMMITTED  review=DENIED  receipts=1
+```
+
+In the [crash experiment](docs/recovery.md#crash-experiment), starting over
+produced eight extra deliveries. Preserving claims stopped duplicates but
+left four interrupted handlers without a delivery. For pre-approved text,
+the built-in [`deliver_input`](docs/recovery.md#a-minimal-fixed-copy) commits
+the message, receipt and terminal status together. It delivered both messages
+once in all eight cases. This mode is limited to the local SQLite destination.
+
 ## What changed when the tasks ran separately?
 
 The [matched workflow study](docs/experiments.md#matched-runtime-workflows)
@@ -163,6 +183,7 @@ flowchart TD
 | [Runtime](src/agent_ifc/runtime.py) | Independent async jobs, scoped worker reads, per-job budgets, opaque value references |
 | [Gateway](src/agent_ifc/gateway.py) | Fixed text routes, late checks, one retry after confirmed non-delivery |
 | [Reconciliation](src/agent_ifc/audit.py) | Missing, unexpected, duplicate and conflicting receiver records |
+| [Recovery](docs/recovery.md) | Durable job claims, pending-only resume and atomic fixed copies |
 | [Adapters](docs/adapters.md) | SQLite mailbox, opt-in local Ollama and a linear LangGraph pipeline |
 | [Regression suites](benchmarks/README.md) | Tournament examples and a second synthetic support domain |
 
@@ -175,6 +196,8 @@ python -m benchmarks.paired
 python -m benchmarks.support
 python -m benchmarks.workflows
 python -m benchmarks.child.study
+python -m benchmarks.recovery --verify
+python -m benchmarks.recovery --fixed --verify
 python -m benchmarks.paired --case T16 --json
 python ifc_lab.py --test
 python -m mypy

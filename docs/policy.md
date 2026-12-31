@@ -72,7 +72,8 @@ identifiers and graph shape can themselves reveal sensitive information.
   support at its destination. Unsupported bindings must stay disabled.
 - A confirmed non-delivery permits one new attempt. A timeout is ambiguous.
   Check the receiver log before taking further action. Repeating Runtime.run
-  creates a new run, with no cross-run deduplication.
+  creates a new run, with no cross-run deduplication. For local jobs that
+  need a stable request key, see [SQLite workflow recovery](recovery.md).
 
 ## Delegating named reads
 

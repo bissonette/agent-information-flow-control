@@ -32,6 +32,14 @@ Its receipts confirm acceptance into SQLite only. Starting a new run gets
 a new identifier and can produce another delivery. See the [recovery and
 rollback tests](../tests/test_sqlite_receiver.py).
 
+## Local workflow recovery
+
+Use [SQLiteWorkflow](recovery.md) with a dedicated database when a trusted
+scheduler needs to resume an interrupted request. It preserves prior receipts
+and rechecks rights on pending jobs. The built-in `deliver_input` copies
+one approved input through the normal gateway. General callbacks keep their
+claims even after interruption. See the [crash demo](../examples/recovery.py).
+
 ## LangGraph
 
 Install with `python -m pip install -e ".[langgraph]"`. Inside a registered job

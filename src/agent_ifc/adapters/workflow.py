@@ -302,10 +302,10 @@ class SQLiteWorkflow(_SQLiteStore):
             if fixed:
                 # Another invocation may have completed since registration.
                 # The conditional update inside accept remains authoritative.
-                row = db.execute(
-                    "SELECT state FROM jobs WHERE run_id=? AND name=?", (run_id, spec.name)
-                ).fetchone()
-                return row == (JobState.PENDING.value,)
+                return db.execute(
+                    "SELECT 1 FROM jobs WHERE run_id=? AND name=? AND state=?",
+                    (run_id, spec.name, JobState.PENDING.value),
+                ).fetchone() is not None
             return _transition(db, run_id, spec.name, JobState.PENDING, JobState.STARTED)
 
         if not self._transaction(claim_or_check, write=not fixed):

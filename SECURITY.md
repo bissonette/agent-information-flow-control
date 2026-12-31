@@ -36,6 +36,15 @@ bindings and delivery adapters form the trusted computing base.
 
 ## Limits
 
+The optional [workflow journal](docs/recovery.md) is a local destination.
+Protect the database, rollback journals and backups. Never use a fresh key
+to retry an ambiguous operation. Restore current source rights independently
+before resuming and authenticate the caller before opening the database.
+Configuration fingerprints detect differences between runs. They provide
+no protection against a malicious storage writer or a rolled-back backup.
+The built-in fixed copy can be reevaluated before its single local commit.
+An interrupted regular handler may permanently miss its delivery.
+
 The library does not establish semantic independence, protect against hostile
 host code, defend against timing channels, enforce downstream retention, or
 guarantee exactly-once delivery across restarts. One event loop cannot isolate

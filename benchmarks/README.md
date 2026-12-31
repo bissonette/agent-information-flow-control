@@ -56,6 +56,16 @@ are separate simulation baselines.
 
 ## Further experiments
 
+The [crash and recovery study](../docs/recovery.md#crash-experiment) checks
+both required effects across process boundaries. Run
+`python -m benchmarks.recovery --verify` for the two initial strategies and
+`python -m benchmarks.recovery --fixed --verify` for the follow-up. Both
+commands terminate only disposable child processes and use temporary files.
+
+The [child-only study](../docs/child-study.md) tests whether a private read
+in the last worker continues to constrain the parent after a return or error.
+Run `python -m benchmarks.child.study` to reproduce its counts.
+
 Run `python -m benchmarks.workflows` for the [matched protocol](workflow-protocol.md).
 It exercises three treatments on identical proposals, including private
 failures and up to three delegation steps. `--json` reports each depth and
