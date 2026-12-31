@@ -48,6 +48,9 @@ jobs:
           python -m examples.explain
           python -m examples.child_review
           python -m examples.recovery
+      - name: Verify published crash and recovery observations
+        if: matrix.python == '3.12'
+        run: python -m benchmarks.recovery --verify
       - name: Build distribution and check a dependency-free installation
         if: matrix.python == '3.12'
         run: |

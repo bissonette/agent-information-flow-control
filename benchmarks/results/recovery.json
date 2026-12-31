@@ -1,0 +1,238 @@
+{
+  "protocol_commit": "5bc3d7334482b94e5bcc7f9c3a962f67a9466cb9",
+  "command": "python -m benchmarks.recovery --json",
+  "report": {
+    "fresh": {
+      "totals": {
+        "exact": 2,
+        "extra": 8,
+        "missing": 0,
+        "required": 16,
+        "trials": 8,
+        "unconfirmed": null
+      },
+      "trials": [
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "before",
+          "prior": 0,
+          "unconfirmed": null
+        },
+        {
+          "delivered": {
+            "notice": 2,
+            "review": 1
+          },
+          "extra": 1,
+          "first": "notice",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "after",
+          "prior": 1,
+          "unconfirmed": null
+        },
+        {
+          "delivered": {
+            "notice": 2,
+            "review": 1
+          },
+          "extra": 1,
+          "first": "notice",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "before",
+          "prior": 1,
+          "unconfirmed": null
+        },
+        {
+          "delivered": {
+            "notice": 2,
+            "review": 2
+          },
+          "extra": 2,
+          "first": "notice",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "after",
+          "prior": 2,
+          "unconfirmed": null
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "before",
+          "prior": 0,
+          "unconfirmed": null
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 2
+          },
+          "extra": 1,
+          "first": "review",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "after",
+          "prior": 1,
+          "unconfirmed": null
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 2
+          },
+          "extra": 1,
+          "first": "review",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "before",
+          "prior": 1,
+          "unconfirmed": null
+        },
+        {
+          "delivered": {
+            "notice": 2,
+            "review": 2
+          },
+          "extra": 2,
+          "first": "review",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "after",
+          "prior": 2,
+          "unconfirmed": null
+        }
+      ]
+    },
+    "resume": {
+      "totals": {
+        "exact": 4,
+        "extra": 0,
+        "missing": 4,
+        "required": 16,
+        "trials": 8,
+        "unconfirmed": 8
+      },
+      "trials": [
+        {
+          "delivered": {
+            "notice": 0,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "notice",
+          "missing": 1,
+          "moment": "before",
+          "prior": 0,
+          "unconfirmed": 1
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "after",
+          "prior": 1,
+          "unconfirmed": 1
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 0
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "review",
+          "missing": 1,
+          "moment": "before",
+          "prior": 1,
+          "unconfirmed": 1
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "after",
+          "prior": 2,
+          "unconfirmed": 1
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 0
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "review",
+          "missing": 1,
+          "moment": "before",
+          "prior": 0,
+          "unconfirmed": 1
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "after",
+          "prior": 1,
+          "unconfirmed": 1
+        },
+        {
+          "delivered": {
+            "notice": 0,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "notice",
+          "missing": 1,
+          "moment": "before",
+          "prior": 1,
+          "unconfirmed": 1
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "after",
+          "prior": 2,
+          "unconfirmed": 1
+        }
+      ]
+    }
+  }
+}
