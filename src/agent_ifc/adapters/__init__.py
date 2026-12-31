@@ -3,5 +3,6 @@
 from ._errors import AdapterError
 from .langgraph import run_langgraph
 from .ollama import LocalOllama, Usage
+from .sqlite import SQLiteReceiver
 
-__all__ = ["AdapterError", "LocalOllama", "Usage", "run_langgraph"]
+__all__ = ["AdapterError", "LocalOllama", "SQLiteReceiver", "Usage", "run_langgraph"]
