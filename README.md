@@ -42,6 +42,24 @@ conditional DENY BLOCKED
 Confirmed deliveries: 2
 ```
 
+Run `python -m examples.explain` to investigate a [blocked handoff](examples/explain.py).
+The operator sees which private source influenced the decision. When the editor
+fails, even the public fallback *Review delayed* would reveal a private event.
+The gateway blocks that fallback. The receiver still confirms one independent
+schedule announcement in each run.
+
+## What changed when the tasks ran separately?
+
+In a [small Qwen2.5 experiment](docs/experiments.md), the schedule reached the
+public receiver **4 times out of 4** in independent jobs and **0 out of 4**
+when the same job had read a private application. All four public messages
+contained the approved time. The models still made errors on the private task,
+so only two of the four independent workflows succeeded end to end.
+
+The [experiment report](docs/experiments.md) includes the five simulation
+baselines, receiver checks, inference costs, restart tests and a comparison
+with Microsoft FIDES on 775 explicitly mapped policy inputs.
+
 ## Use the runtime
 
 ```python

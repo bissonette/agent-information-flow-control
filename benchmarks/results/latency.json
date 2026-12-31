@@ -1,0 +1,231 @@
+{
+  "command": "python -m benchmarks.latency --samples 1000 --warmup 100 --json",
+  "baseline": {
+    "runtime_commit": "673df5f7364a72bb26f1a0895f21eb3dbd9e1cf3",
+    "python": "3.12.14",
+    "platform": "win32",
+    "samples": 1000,
+    "warmup": 100,
+    "clock": "perf_counter_ns",
+    "method": "Nearest rank. One ALLOW call per observation. Rotating phase order.",
+    "scopes": {
+      "decide": "Pure policy on a prebuilt immutable snapshot.",
+      "snapshot_and_decide": "Directory.check with cached provenance, current rights lookup, scope, snapshot and policy.",
+      "plain_python": "One asyncio task, timeout, local reads, text join and list append. No IFC or receipts.",
+      "runtime": "Runtime.run with plan validation, task, reads, provenance, text join, two policy checks, in-memory delivery, receipts and reconciliation."
+    },
+    "comparison": "The two workflows produce the same message. Their difference includes scheduling, enforcement, bookkeeping and different receivers. It cannot isolate policy cost.",
+    "rows": [
+      {
+        "roots": 1,
+        "phase": "decide",
+        "p50_us": 3.6,
+        "p95_us": 4.8
+      },
+      {
+        "roots": 1,
+        "phase": "snapshot_and_decide",
+        "p50_us": 7.2,
+        "p95_us": 9.9
+      },
+      {
+        "roots": 1,
+        "phase": "plain_python",
+        "p50_us": 22.9,
+        "p95_us": 33.6
+      },
+      {
+        "roots": 1,
+        "phase": "runtime",
+        "p50_us": 116.7,
+        "p95_us": 166.2
+      },
+      {
+        "roots": 8,
+        "phase": "decide",
+        "p50_us": 9.3,
+        "p95_us": 11
+      },
+      {
+        "roots": 8,
+        "phase": "snapshot_and_decide",
+        "p50_us": 17.4,
+        "p95_us": 20.9
+      },
+      {
+        "roots": 8,
+        "phase": "plain_python",
+        "p50_us": 27.1,
+        "p95_us": 36.3
+      },
+      {
+        "roots": 8,
+        "phase": "runtime",
+        "p50_us": 282.9,
+        "p95_us": 350
+      },
+      {
+        "roots": 32,
+        "phase": "decide",
+        "p50_us": 24.4,
+        "p95_us": 33
+      },
+      {
+        "roots": 32,
+        "phase": "snapshot_and_decide",
+        "p50_us": 44.4,
+        "p95_us": 64.5
+      },
+      {
+        "roots": 32,
+        "phase": "plain_python",
+        "p50_us": 28.5,
+        "p95_us": 55.3
+      },
+      {
+        "roots": 32,
+        "phase": "runtime",
+        "p50_us": 855.8,
+        "p95_us": 1235.4
+      },
+      {
+        "roots": 128,
+        "phase": "decide",
+        "p50_us": 104.9,
+        "p95_us": 171.2
+      },
+      {
+        "roots": 128,
+        "phase": "snapshot_and_decide",
+        "p50_us": 184.1,
+        "p95_us": 295
+      },
+      {
+        "roots": 128,
+        "phase": "plain_python",
+        "p50_us": 79.1,
+        "p95_us": 154.5
+      },
+      {
+        "roots": 128,
+        "phase": "runtime",
+        "p50_us": 6057.8,
+        "p95_us": 7876
+      }
+    ]
+  },
+  "direct_set_union": {
+    "runtime_commit": "a5a305541694dbdb36458947c3ef63c6d984289d",
+    "python": "3.12.14",
+    "platform": "win32",
+    "samples": 1000,
+    "warmup": 100,
+    "clock": "perf_counter_ns",
+    "method": "Nearest rank. One ALLOW call per observation. Rotating phase order.",
+    "scopes": {
+      "decide": "Pure policy on a prebuilt immutable snapshot.",
+      "snapshot_and_decide": "Directory.check with cached provenance, current rights lookup, scope, snapshot and policy.",
+      "plain_python": "One asyncio task, timeout, local reads, text join and list append. No IFC or receipts.",
+      "runtime": "Runtime.run with plan validation, task, reads, provenance, text join, two policy checks, in-memory delivery, receipts and reconciliation."
+    },
+    "comparison": "The two workflows produce the same message. Their difference includes scheduling, enforcement, bookkeeping and different receivers. It cannot isolate policy cost.",
+    "rows": [
+      {
+        "roots": 1,
+        "phase": "decide",
+        "p50_us": 3.7,
+        "p95_us": 4
+      },
+      {
+        "roots": 1,
+        "phase": "snapshot_and_decide",
+        "p50_us": 7.3,
+        "p95_us": 8.5
+      },
+      {
+        "roots": 1,
+        "phase": "plain_python",
+        "p50_us": 22.7,
+        "p95_us": 26.5
+      },
+      {
+        "roots": 1,
+        "phase": "runtime",
+        "p50_us": 112.8,
+        "p95_us": 130.1
+      },
+      {
+        "roots": 8,
+        "phase": "decide",
+        "p50_us": 8.5,
+        "p95_us": 13
+      },
+      {
+        "roots": 8,
+        "phase": "snapshot_and_decide",
+        "p50_us": 16,
+        "p95_us": 25.7
+      },
+      {
+        "roots": 8,
+        "phase": "plain_python",
+        "p50_us": 24.5,
+        "p95_us": 41.9
+      },
+      {
+        "roots": 8,
+        "phase": "runtime",
+        "p50_us": 230.2,
+        "p95_us": 379.4
+      },
+      {
+        "roots": 32,
+        "phase": "decide",
+        "p50_us": 24.6,
+        "p95_us": 28.3
+      },
+      {
+        "roots": 32,
+        "phase": "snapshot_and_decide",
+        "p50_us": 44.3,
+        "p95_us": 55.5
+      },
+      {
+        "roots": 32,
+        "phase": "plain_python",
+        "p50_us": 27.7,
+        "p95_us": 43.1
+      },
+      {
+        "roots": 32,
+        "phase": "runtime",
+        "p50_us": 646.2,
+        "p95_us": 813
+      },
+      {
+        "roots": 128,
+        "phase": "decide",
+        "p50_us": 91,
+        "p95_us": 119.4
+      },
+      {
+        "roots": 128,
+        "phase": "snapshot_and_decide",
+        "p50_us": 165.3,
+        "p95_us": 222.5
+      },
+      {
+        "roots": 128,
+        "phase": "plain_python",
+        "p50_us": 52.2,
+        "p95_us": 98.1
+      },
+      {
+        "roots": 128,
+        "phase": "runtime",
+        "p50_us": 3046.7,
+        "p95_us": 3955.5
+      }
+    ]
+  }
+}

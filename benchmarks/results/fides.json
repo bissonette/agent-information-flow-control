@@ -1,0 +1,16 @@
+{
+  "commit": "e604668cfe5fdea72877b5211c39c536c1a5dd3e",
+  "run": "https://github.com/bissonette/agent-information-flow-control/actions/runs/52875920453/job/163692544542",
+  "report": {
+    "agent-framework-core": "1.29.0",
+    "counts": {
+      "ALLOW": 250,
+      "DENY": 525,
+      "agent_ifc_matches": 775,
+      "fides_matches": 775
+    },
+    "disagreements_with_oracle": 0,
+    "first_mismatches": [],
+    "policy": "finite-v1"
+  }
+}

@@ -54,6 +54,12 @@ This is synchronous I/O. Use dedicated execution resources for independent jobs
 that need latency isolation. Tests replace HTTP with synthetic responses and
 do not validate a deployed daemon.
 
+For measurement, use `answer, usage = model.infer_measured(job, "model", prompt)`
+in place of `infer`. The adapter requires response counters and reports
+`usage.prompt_tokens`, `usage.completion_tokens` and `usage.duration_ns`.
+Keep these counters private whenever input size or timing could reveal a
+secret. See the [synthetic model study](experiments.md) for a complete run.
+
 ## Custom receivers
 
 Implement the [Receiver protocol](../src/agent_ifc/gateway.py). Keep sensitive

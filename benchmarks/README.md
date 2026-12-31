@@ -7,6 +7,7 @@ Run the suite from the same directory so Python can import the design lab.
 python -m benchmarks.paired
 python -m benchmarks.paired --case T16
 python -m benchmarks.paired --json
+python -m benchmarks.support
 ```
 
 All inputs are fictional. The JSON report includes the synthetic message bodies
@@ -52,3 +53,11 @@ These are deterministic regression examples with at most one expected delivery
 per run. They cannot establish noninterference for arbitrary programs or
 measure leakage rates in production. The five modes in the standalone lab
 are separate simulation baselines.
+
+## Further experiments
+
+The [experiment report](../docs/experiments.md) links the checked-in JSON
+summaries and reproduction commands for the [latency benchmark](latency.py),
+[FIDES policy comparison](fides.py) and [Qwen study](model_study.py).
+The last two need separate optional dependencies. The local model study
+commits each completed trial to [SQLite](checkpoints.py) before continuing.
