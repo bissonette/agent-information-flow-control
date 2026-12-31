@@ -42,7 +42,9 @@ jobs:
           python ifc_lab.py --test
           python -m benchmarks.paired
           python -m benchmarks.support
+          python -m benchmarks.workflows
           python examples/tournament.py
+          python -m examples.explain
       - name: Build distribution and check a dependency-free installation
         if: matrix.python == '3.12'
         run: |
