@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-information-flow-control"
+version = "0.1.0"
+description = "Track causal dependencies and guard outbound effects in trusted Python agent workflows."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Typing :: Typed",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Security",
+]
+
+[project.urls]
+Repository = "https://github.com/bissonette/agent-information-flow-control"
+
+[project.optional-dependencies]
+dev = ["ruff>=0.9", "mypy>=1.14", "pytest>=8", "hypothesis>=6.120", "build>=1.2"]
+langgraph = ["langgraph>=1.0,<2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agent_ifc = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/agent_ifc"]
+mypy_path = "src"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
