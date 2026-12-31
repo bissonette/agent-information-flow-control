@@ -16,7 +16,7 @@ from ..audit import Obligation, Receipt, Report, reconcile
 from ..core import Readers, Verdict
 from ..gateway import Delivery, Route
 from ..plan import JobSpec, Plan, _check_code
-from ..runtime import Runtime
+from ..runtime import Job, Runtime
 from ._errors import AdapterError
 from .sqlite import _INSERT, _SCHEMA, _decode, _encode, _SQLiteStore
 
@@ -44,6 +44,12 @@ class JobState(StrEnum):
     DENIED = "DENIED"
     UNKNOWN = "UNKNOWN"
     FAILED = "FAILED"
+
+
+async def deliver_input(job: Job) -> None:
+    """Copy one declared document via the normal IFC checks, with no user callback."""
+    (name,) = job._spec.inputs
+    await job.dispatch(job.input(name))
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +96,9 @@ def _binding(runtime: Runtime, plan: Plan, revision: str) -> tuple[str, str]:
         raise ValueError("the workflow must be the sole receiver")
     if any(job.max_inferences != 0 for job in plan.jobs):
         raise ValueError("local recovery requires max_inferences=0")
+    fixed = [j for j in plan.jobs if runtime._handlers[j.handler] is deliver_input]
+    if any(len(j.inputs) != 1 for j in fixed):
+        raise ValueError("deliver_input requires exactly one input")
     names = {name for job in plan.jobs for name in (job.trigger, *job.inputs)}
     sources = {}
     for name in names:
@@ -107,8 +116,11 @@ def _binding(runtime: Runtime, plan: Plan, revision: str) -> tuple[str, str]:
         {k: sorted(v) for k, v in runtime._delegate_inputs.items()},
     )
     # An equality check for configuration drift, not authentication of the file.
+    # Bind operation semantics independently of caller-provided names and revisions.
+    # Preserve the original encoding for plans containing only ordinary callbacks.
+    configuration = (settings, [j.name for j in fixed]) if fixed else settings
     try:
-        content = json.dumps(settings, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        content = json.dumps(configuration, sort_keys=True, ensure_ascii=False).encode("utf-8")
     except UnicodeEncodeError:
         # The encoding exception holds the entire configuration in its .object.
         pass
@@ -164,13 +176,14 @@ def _transition(
 
 @dataclass(slots=True)
 class _Sink:
-    """Single claimed root. The commit and receipt share the final permit transaction."""
+    """The state update, local effect and receipt share the final permit transaction."""
 
     store: SQLiteWorkflow
     run_id: str
     spec: JobSpec
     route: Route
     runtime: Runtime
+    fixed: bool
     committed: bool = False
 
     def accept(self, effect: Delivery, permit: Callable[[], bool]) -> None:
@@ -186,7 +199,9 @@ class _Sink:
         )
 
         def commit(db: sqlite3.Connection) -> bool:
-            if not _transition(db, self.run_id, self.spec.name, JobState.STARTED, JobState.COMMITTED):
+            before = JobState.PENDING if self.fixed else JobState.STARTED
+            after = JobState.DELIVERED if self.fixed else JobState.COMMITTED
+            if not _transition(db, self.run_id, self.spec.name, before, after):
                 raise ValueError("job has no open claim")
             if permit() is not True:
                 db.rollback()
@@ -281,16 +296,30 @@ class SQLiteWorkflow(_SQLiteStore):
         return self.inspect(key)
 
     async def _run_job(self, runtime: Runtime, run_id: str, spec: JobSpec, route: Route) -> None:
-        def claim(db: sqlite3.Connection) -> bool:
+        fixed = runtime._handlers[spec.handler] is deliver_input
+
+        def claim_or_check(db: sqlite3.Connection) -> bool:
+            if fixed:
+                # Another invocation may have completed since registration.
+                # The conditional update inside accept remains authoritative.
+                row = db.execute(
+                    "SELECT state FROM jobs WHERE run_id=? AND name=?", (run_id, spec.name)
+                ).fetchone()
+                return row == (JobState.PENDING.value,)
             return _transition(db, run_id, spec.name, JobState.PENDING, JobState.STARTED)
 
-        if not self._transaction(claim, write=True):
+        if not self._transaction(claim_or_check, write=not fixed):
             # A concurrent caller already took responsibility for this root.
             return
-        sink = _Sink(self, run_id, spec, route, runtime)
+        # A fixed copy cannot invoke application code. Until the single transaction
+        # commits, its only work is a read of immutable inputs and local IFC checks.
+        sink = _Sink(self, run_id, spec, route, runtime, fixed)
         try:
-            decision = await runtime._run_claimed(spec, sink)
-        except Exception:
+            decision = await runtime._run_local(spec, sink)
+        except Exception as error:
+            if fixed and isinstance(error, AdapterError):
+                # Leave an uncommitted copy pending on a storage error.
+                raise
             # Callback exceptions may contain private data. Preserve a committed receipt.
             final = JobState.FAILED
         else:
@@ -305,8 +334,13 @@ class SQLiteWorkflow(_SQLiteStore):
             if sink.committed != (final == JobState.DELIVERED):
                 final = JobState.FAILED
 
+        if fixed and sink.committed:
+            return
+
         def finish(db: sqlite3.Connection) -> None:
             current = JobState.COMMITTED if sink.committed else JobState.STARTED
+            if fixed:
+                current = JobState.PENDING
             if not _transition(db, run_id, spec.name, current, final):
                 raise ValueError("unexpected job state")
 

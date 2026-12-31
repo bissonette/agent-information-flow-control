@@ -312,8 +312,8 @@ class Runtime:
         finally:
             job._close()
 
-    async def _run_claimed(self, spec: JobSpec, sink: Transport) -> Decision | None:
-        """One validated, durably claimed job. Its local store reconciles the full plan."""
+    async def _run_local(self, spec: JobSpec, sink: Transport) -> Decision | None:
+        """One validated local job. Its store reconciles the full plan."""
         gateway = Gateway(self._directory, sink)
         run = _Run(Graph(), gateway, self._delegates, self._delegate_inputs)
         await self._invoke(run, spec)

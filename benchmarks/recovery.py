@@ -16,7 +16,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from agent_ifc import Document, Job, JobSpec, Plan, Readers, Route, Runtime, Verdict
-from agent_ifc.adapters import JobState, SQLiteReceiver, SQLiteWorkflow
+from agent_ifc.adapters import JobState, SQLiteReceiver, SQLiteWorkflow, deliver_input
 
 PUBLIC = Readers.all()
 STAFF = Readers.of("staff")
@@ -54,7 +54,7 @@ def _build(path: Path, mode: str, order: tuple[str, ...], stop: tuple[str, str] 
         sources[name + ".trigger"] = Document("tick", "1", PUBLIC)
     app = Runtime(
         sources, {ROUTES[n]: Route(AUDIENCES[n]) for n in order},
-        {n: handler(n) for n in order},
+        {n: deliver_input if mode == "fixed" else handler(n) for n in order},
         receiver=SQLiteReceiver(path) if mode == "fresh" else None,
     )
     plan = Plan(tuple(
@@ -65,9 +65,25 @@ def _build(path: Path, mode: str, order: tuple[str, ...], stop: tuple[str, str] 
 
 def _interrupt(filename: str, mode: str, index: int, position: int, moment: str) -> None:
     path = Path(filename)
-    check(not path.exists() and mode in MODES, "expected a new study mailbox")
+    check(not path.exists() and mode in (*MODES, "fixed"), "expected a new study mailbox")
     order = ORDER[index]
     app, plan = _build(path, mode, order, (order[position], moment))
+    if mode == "fixed":
+        # Instrument the actual dispatch in this disposable process only. Leave
+        # handler identity, the gateway and the receiver's final permit intact.
+        original = Job.dispatch
+
+        async def stop_at_boundary(job, value):
+            target = job._spec.name == order[position]
+            if target and moment == "before":
+                os._exit(EXIT)
+            decision = await original(job, value)
+            check(decision.verdict == Verdict.ALLOW, "unexpected policy outcome")
+            if target and moment == "after":
+                os._exit(EXIT)
+            return decision
+
+        Job.dispatch = stop_at_boundary
     if mode == "fresh":
         asyncio.run(app.run(plan))
     else:
@@ -118,11 +134,15 @@ def trial(mode: str, index: int, position: int, moment: str) -> dict:
         else:
             store = SQLiteWorkflow(path, domain="study")
             result = asyncio.run(store.resume(app, plan, key=KEY, revision="v1"))
-            state = JobState.STARTED if moment == "before" else JobState.COMMITTED
-            check(result.jobs[position].state == state, "wrong interrupted state")
             unresolved = sum(j.state in {JobState.STARTED, JobState.COMMITTED} for j in result.jobs)
-            check(unresolved == 1 and not result.ok, "unconfirmed completion")
-            check(result.report.ok == (moment == "after"), "wrong logical receipt report")
+            if mode == "fixed":
+                check(result.ok and unresolved == 0, "fixed copy was not recovered")
+                check(all(j.state == JobState.DELIVERED for j in result.jobs), "fixed state")
+            else:
+                state = JobState.STARTED if moment == "before" else JobState.COMMITTED
+                check(result.jobs[position].state == state, "wrong interrupted state")
+                check(unresolved == 1 and not result.ok, "unconfirmed completion")
+                check(result.report.ok == (moment == "after"), "wrong logical receipt report")
             evidence = result.receipts
         after = _read(path)
         check(after[:len(before)] == before, "prior receipt or body changed")
@@ -132,7 +152,7 @@ def trial(mode: str, index: int, position: int, moment: str) -> dict:
             == {row[:3] for row in confirmed} and len(evidence) == len(confirmed),
             "receipt mismatch",
         )
-        if mode == "resume":
+        if mode != "fresh":
             again = asyncio.run(store.resume(app, plan, key=KEY, revision="v1"))
             check(again == result and _read(path) == after, "second resume changed the mailbox")
         counts = Counter(row[0] for row in after)
@@ -145,9 +165,9 @@ def trial(mode: str, index: int, position: int, moment: str) -> dict:
         }
 
 
-def study() -> dict:
+def study(*, fixed: bool = False) -> dict:
     report = {}
-    for mode in MODES:
+    for mode in (("fixed",) if fixed else MODES):
         trials = [
             trial(mode, i, p, moment)
             for i, p, moment in product(range(2), range(2), ("before", "after"))
@@ -168,11 +188,12 @@ def study() -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="Include per-trial observations")
+    parser.add_argument("--fixed", action="store_true", help="Run the fixed-copy follow-up only")
     parser.add_argument("--verify", action="store_true", help="Check all rows against saved data")
     args = parser.parse_args()
-    result = study()
+    result = study(fixed=args.fixed)
     if args.verify:
-        data = Path(__file__).with_name("results") / "recovery.json"
+        data = Path(__file__).with_name("results") / ("fixed.json" if args.fixed else "recovery.json")
         check(result == json.loads(data.read_text(encoding="utf-8"))["report"], "result drift")
     output = result if args.json else {k: v["totals"] for k, v in result.items()}
     print(json.dumps(output, indent=2, sort_keys=True))

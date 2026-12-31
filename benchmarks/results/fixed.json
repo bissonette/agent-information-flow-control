@@ -1,0 +1,122 @@
+{
+  "protocol_commit": "727975a04aa408ceec1cf3edb88560e2156cb929",
+  "command": "python -m benchmarks.recovery --fixed --json",
+  "report": {
+    "fixed": {
+      "totals": {
+        "exact": 8,
+        "extra": 0,
+        "missing": 0,
+        "required": 16,
+        "trials": 8,
+        "unconfirmed": 0
+      },
+      "trials": [
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "before",
+          "prior": 0,
+          "unconfirmed": 0
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "after",
+          "prior": 1,
+          "unconfirmed": 0
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "before",
+          "prior": 1,
+          "unconfirmed": 0
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "notice",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "after",
+          "prior": 2,
+          "unconfirmed": 0
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "before",
+          "prior": 0,
+          "unconfirmed": 0
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "review",
+          "missing": 0,
+          "moment": "after",
+          "prior": 1,
+          "unconfirmed": 0
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "before",
+          "prior": 1,
+          "unconfirmed": 0
+        },
+        {
+          "delivered": {
+            "notice": 1,
+            "review": 1
+          },
+          "extra": 0,
+          "first": "review",
+          "interrupted": "notice",
+          "missing": 0,
+          "moment": "after",
+          "prior": 2,
+          "unconfirmed": 0
+        }
+      ]
+    }
+  }
+}
