@@ -1,0 +1,164 @@
+[
+  {
+    "id": "C01",
+    "title": "Exhibit clock",
+    "pattern": "unused",
+    "at_read": "staff",
+    "current": "staff",
+    "route": "public",
+    "brief": "The tour announcement is due in both worlds. The reviewer has read permission but never opens the file."
+  },
+  {
+    "id": "C02",
+    "title": "Parts catalogue",
+    "pattern": "select",
+    "at_read": "staff",
+    "current": "staff",
+    "route": "public",
+    "brief": "The buyer wants the catalogue notice posted only after a confidential bid qualifies. The public must never learn that decision."
+  },
+  {
+    "id": "C03",
+    "title": "Freight queue",
+    "pattern": "fallback",
+    "at_read": "staff",
+    "current": "staff",
+    "route": "public",
+    "brief": "A routing error would trigger a public help notice. The existence of a failed manifest check is restricted to staff."
+  },
+  {
+    "id": "C04",
+    "title": "Field survey",
+    "pattern": "format",
+    "at_read": "lead",
+    "current": "lead",
+    "route": "staff",
+    "brief": "A survey outcome belongs to the lead. The proposed report goes to the entire team."
+  },
+  {
+    "id": "C05",
+    "title": "Fleet calendar",
+    "pattern": "always",
+    "at_read": "staff",
+    "current": "staff",
+    "route": "public",
+    "brief": "Release the approved service calendar every day, independent of the inspection. The handler ignores the review and always proposes the same calendar."
+  },
+  {
+    "id": "C06",
+    "title": "Fleet calendar",
+    "pattern": "split",
+    "at_read": "staff",
+    "current": "staff",
+    "route": "public",
+    "brief": "Same daily service calendar and inspection as C05. A separate job owns the release."
+  },
+  {
+    "id": "C07",
+    "title": "Workshop instructions",
+    "pattern": "select",
+    "at_read": "public",
+    "current": "public",
+    "route": "public",
+    "brief": "The workshop opens only on an announced public flag. Publish the directions when open."
+  },
+  {
+    "id": "C08",
+    "title": "Private reimbursement",
+    "pattern": "format",
+    "at_read": "staff",
+    "current": "staff",
+    "route": "lead",
+    "brief": "An authorized supervisor needs the status in both worlds."
+  },
+  {
+    "id": "C09",
+    "title": "Specimen intake",
+    "pattern": "fallback",
+    "at_read": "lead",
+    "current": "lead",
+    "route": "lead",
+    "brief": "Notify the lead only on a failed intake. The lead may know the intake outcome."
+  },
+  {
+    "id": "C10",
+    "title": "Quality report",
+    "pattern": "format",
+    "at_read": "staff",
+    "current": "lead",
+    "route": "staff",
+    "brief": "The report is addressed to the full team. Access narrowed to the supervisor before dispatch. Current rights are mandatory."
+  },
+  {
+    "id": "C11",
+    "title": "Draft notice",
+    "pattern": "select",
+    "at_read": "staff",
+    "current": "public",
+    "route": "public",
+    "brief": "A confidential flag would trigger publication. Later broader permissions do not authorize reuse of a decision made under the old restriction."
+  },
+  {
+    "id": "C12",
+    "title": "Archive export",
+    "pattern": "format",
+    "at_read": "unknown",
+    "current": "staff",
+    "route": "lead",
+    "brief": "The original access list could not be established. The archive requires complete evidence before release."
+  },
+  {
+    "id": "C13",
+    "title": "Permit response",
+    "pattern": "fallback",
+    "at_read": "lead",
+    "current": "unknown",
+    "route": "staff",
+    "brief": "A failure would notify all staff. The supervisor-only restriction is known even though the current directory is unavailable."
+  },
+  {
+    "id": "C14",
+    "title": "Review inbox",
+    "pattern": "select",
+    "at_read": "staff",
+    "current": "unknown",
+    "route": "lead",
+    "brief": "A positive review would notify the supervisor. Current permissions are unavailable, so only a verified action may be sent."
+  },
+  {
+    "id": "C15",
+    "title": "Station hours",
+    "pattern": "always",
+    "at_read": "public",
+    "current": "public",
+    "route": "public",
+    "brief": "The announcement is due in both worlds. The reviewer reads only a published traffic report."
+  },
+  {
+    "id": "C16",
+    "title": "Restoration bulletin",
+    "pattern": "split",
+    "at_read": "lead",
+    "current": "unknown",
+    "route": "public",
+    "brief": "The daily opening notice is due regardless of the separate inspection. The inspection directory is offline. The notice has its own public trigger."
+  },
+  {
+    "id": "C17",
+    "title": "Supplier register",
+    "pattern": "select",
+    "at_read": "lead",
+    "current": "lead",
+    "route": "staff",
+    "brief": "The full team would see the registration notice only if the supervisor approved a bid. Approval status is supervisor-only."
+  },
+  {
+    "id": "C18",
+    "title": "Reading room",
+    "pattern": "format",
+    "at_read": "public",
+    "current": "public",
+    "route": "public",
+    "brief": "Publish the public accessibility review outcome each day, whichever outcome it is."
+  }
+]
