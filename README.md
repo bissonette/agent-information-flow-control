@@ -1,17 +1,148 @@
 # Agent IFC
 
-Information flow control for Python agent workflows. A decision covers the exact
-audience and the data and control dependencies of one proposed effect.
+[![CI](https://github.com/bissonette/agent-information-flow-control/actions/workflows/ci.yml/badge.svg)](https://github.com/bissonette/agent-information-flow-control/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-326891)
+![Status: experimental](https://img.shields.io/badge/status-experimental-8250df)
 
-This repository contains experimental software for a trusted orchestrator.
-It cannot sandbox arbitrary Python code or mediate unregistered network access.
+**Information flow control for Python agent workflows.** Track which sources could
+influence a decision, check who may receive the result, and catch missing deliveries
+when an independent job fails. The core runs entirely on the standard library.
 
-## Check the policy core
+Consider an assistant with access to private tournament applications and a public
+schedule. The same message, *Final at 18:00*, can have two different outcomes.
+
+| What caused the action? | Expected outcome |
+|---|---|
+| A scheduled release reads only approved public inputs | Publish once |
+| A worker publishes the same text only if one applicant was admitted | Block the dispatch |
+| A private review fails while the scheduled release is running | Still publish once |
+| An editor returns text with missing provenance | Hold the dispatch as `UNKNOWN` |
+
+The second case discloses a private decision through the existence of a message.
+The third can disclose it through **absence**. An outbound policy check alone
+cannot see a missing call. Agent IFC also compares planned obligations against
+a receiver's records.
+
+## Try it locally
 
 ```bash
+git clone https://github.com/bissonette/agent-information-flow-control.git
+cd agent-information-flow-control
 python -m pip install -e .
-python -m unittest discover -s tests -v
+python examples/tournament.py
 ```
 
-See the [design notes](Agent-IFC-Architecture.md) for the threat model and the
-[standalone simulator](ifc_lab.py) for the original paired examples.
+The [example](examples/tournament.py) loads a [TOML plan](examples/tournament.toml)
+and uses a local receiver. It requires no API key or running model.
+
+```text
+digest ALLOW SUBMITTED
+announcement ALLOW SUBMITTED
+conditional DENY BLOCKED
+Confirmed deliveries: 2
+```
+
+## Use the runtime
+
+```python
+import asyncio
+
+from agent_ifc import Document, Job, JobSpec, Plan, Readers, Route, Runtime
+
+
+async def summarize(job: Job) -> None:
+    notes = job.input("notes")
+    summary = job.generate(lambda fields: fields[0].splitlines()[0], notes)
+    await job.dispatch(summary)
+
+
+runtime = Runtime(
+    sources={
+        "start": Document("review", "1", Readers.all()),
+        "notes": Document("Private review\nDetails", "3", Readers.of("editor")),
+    },
+    routes={"news": Route(Readers.all())},
+    handlers={"summarize": summarize},
+)
+plan = Plan((JobSpec("review", "start", ("notes",), "summarize", "news", "review"),))
+result = asyncio.run(runtime.run(plan))
+print(result.decisions[0].verdict)  # DENY
+print(result.decisions[0].reasons)  # ('AUDIENCE_TOO_BROAD',)
+print(result.receipts)  # ()
+```
+
+Here the plan expected a delivery, so `result.report.ok` is false. Changing
+the audience to `Readers.of("editor")` would permit this synthetic example.
+Use the pure [policy API](docs/policy.md) if you already have trusted evidence.
+
+## How it works
+
+```mermaid
+flowchart TD
+    Plan["Fixed plan"] --> A["Private review"]
+    Plan --> B["Public release"]
+    A --> C["Editor with inherited context"]
+    B --> G["Dispatch gateway"]
+    C --> G
+    D["Provenance and current rights"] --> G
+    G -->|ALLOW| R["Receiver"]
+    G -->|DENY or UNKNOWN| Log["Restricted audit log"]
+    Plan --> V["Reconcile obligations"]
+    R --> V
+```
+
+1. **Register trusted inputs.** A versioned source has a reader set. The universal
+   audience explicitly includes anonymous readers. Missing evidence stays missing.
+2. **Track influence.** Each job starts with its trigger. Inputs, branch conditions,
+   child activation, return values and failed calls contribute to the graph.
+   Transforming text never clears its confidentiality label.
+3. **Check the recipient.** A recipient needs access to every dependency at read
+   time and again at delivery. An adapter must consume its one-use permission at
+   the delivery boundary. A provider call is a separate disclosure.
+4. **Verify effects.** Compare expected counts and routes with independent receipts.
+   Inspect failures and payload mismatches separately. A timeout alone cannot
+   authorize another attempt.
+
+## What is covered
+
+| Component | Available today |
+|---|---|
+| [Policy](src/agent_ifc/core/policy.py) | Immutable reader sets, closed-world authorization checks, stable reason codes |
+| [Provenance](src/agent_ifc/core/provenance.py) | Append-only graph, typed edges, source-to-effect paths |
+| [Runtime](src/agent_ifc/runtime.py) | Independent async jobs, bounded local delegation authority, opaque value references |
+| [Gateway](src/agent_ifc/gateway.py) | Fixed text routes, late checks, one retry after confirmed non-delivery |
+| [Reconciliation](src/agent_ifc/audit.py) | Missing, unexpected, duplicate and conflicting receiver records |
+| [Adapters](docs/adapters.md) | Opt-in local Ollama and a linear LangGraph pipeline |
+| [Regression suites](benchmarks/README.md) | Tournament examples and a second synthetic support domain |
+
+## Reproduce the checks
+
+```bash
+python -m pip install -e ".[dev,langgraph]"
+python -m pytest -q
+python -m benchmarks.paired
+python -m benchmarks.support
+python -m benchmarks.paired --case T16 --json
+python ifc_lab.py --test
+python -m mypy
+python -m ruff check src tests benchmarks examples
+```
+
+The [design simulator](ifc_lab.py) compares five policy and scheduling variants.
+The [20 paired cases](benchmarks/paired.py) replay its expectations through the
+package. The [nine support pairs](benchmarks/support.py) use separate scenarios
+and expected effects. These deterministic checks test specified outcomes. They
+do not establish production leakage rates or general noninterference.
+
+## Trust boundary
+
+This is an experimental library for a **trusted orchestrator**. Use one runtime
+per security domain. Callers must authorize source reads, assign labels, bind
+actual destinations to route identities and mediate every output. Trusted Python
+handlers must keep private inputs out of globals, shared caches and unregistered
+I/O. The runtime cannot sandbox arbitrary code. Timing, resource contention,
+provider retention and downstream redistribution are outside the model.
+
+Read the [security model](SECURITY.md) before integrating. The original
+[research design in Russian](Agent-IFC-Architecture.md) describes the longer-term
+plan. The package and runnable examples define the current API.

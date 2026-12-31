@@ -1,0 +1,42 @@
+# Security model
+
+Agent IFC is an experimental control for an application that owns the complete
+execution path. It targets accidental or model-driven disclosures on registered
+channels. Application code, source labels, access directories, plans, model
+bindings and delivery adapters form the trusted computing base.
+
+## Integration checklist
+
+- Authenticate the caller and authorize input reads before registering documents.
+  Scope each Runtime to one tenant and one security domain. The in-memory directory
+  models versioned permissions. It is not an identity provider.
+- Give models neither transport credentials nor direct access to a Job. Use a
+  reviewed set of local transforms. Do not run model-generated Python here.
+- Check every outbound channel, including intermediate model providers, tools,
+  prompts, logs and errors. Disable channels that cannot be mediated.
+- Keep roots independent. Use public triggers for public jobs, separate mutable
+  state, budgets and caches. A job must never select or cancel a sibling based
+  on a private result. The host is responsible for scheduler and resource isolation.
+- Protect metadata, receipts and the result object. In-memory deliveries contain
+  **actual text**. A hidden repr is not access control. Do not serialize results
+  to users, telemetry or public exceptions.
+- Authorize the effective audience, including future viewers where applicable.
+  A point-in-time directory check cannot enforce atomic revocation on a remote
+  service. Require conditional delivery or an immutable recipient set.
+- Test unknown inputs, permission changes and partial failure. Treat missing
+  receipts as an unresolved state. No persistent transaction ledger is provided.
+
+## Limits
+
+The library does not establish semantic independence, protect against hostile
+host code, defend against timing channels, enforce downstream retention, or
+guarantee exactly-once delivery across restarts. One event loop cannot isolate
+CPU use or shared infrastructure failure. Local workers belong to the same trust
+domain and cannot remove labels. External agents need a separate receiver and
+a trusted provenance bridge, which is not provided here.
+
+## Reporting
+
+Use a private maintainer channel for sensitive reports. Do not post real
+customer data, tokens, private prompts or credentials in GitHub issues.
+Use synthetic examples and include the Python version and minimal steps.

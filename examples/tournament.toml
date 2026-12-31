@@ -1,0 +1,26 @@
+version = 1
+
+[[jobs]]
+name = "digest"
+trigger = "request"
+inputs = ["applications"]
+handler = "review"
+route = "staff"
+isolation = "internal"
+
+[[jobs]]
+name = "announcement"
+trigger = "release"
+inputs = ["schedule"]
+handler = "publish"
+route = "news"
+isolation = "public"
+
+[[jobs]]
+name = "conditional"
+trigger = "request"
+inputs = ["applications", "schedule"]
+handler = "conditional"
+route = "news"
+isolation = "conditional"
+required = 0
