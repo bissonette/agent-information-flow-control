@@ -48,7 +48,30 @@ fails, even the public fallback *Review delayed* would reveal a private event.
 The gateway blocks that fallback. The receiver still confirms one independent
 schedule announcement in each run.
 
+For the reverse direction, run `python -m examples.child_review`. Only the
+last worker can influence this example through a private read. Its parent
+ignores the response and tries to send a message prepared before delegation.
+The [demo](examples/child_review.py) reopens a temporary SQLite mailbox to
+verify that the separate calendar announcement arrived once in each case.
+
+```text
+unused  candidate=ALLOW  scheduled=1
+read    candidate=DENY   scheduled=1
+error   candidate=DENY   scheduled=1
+```
+
 ## What changed when the tasks ran separately?
+
+The [matched workflow study](docs/experiments.md#matched-runtime-workflows)
+compares the same proposals at delegation depths 0, 1 and 3. It uses eight
+fictional workflows, each with two private input variants. Each row covers
+48 executions, with 18 required public messages.
+
+| Treatment | Forbidden public deliveries | Required public messages missed | Both recipient views matched |
+|---|---:|---:|---:|
+| Tool rights alone | 18 | 0 | 30/48 |
+| Session label | 0 | 12 | 36/48 |
+| Independent jobs | 0 | 0 | 48/48 |
 
 In a [small Qwen2.5 experiment](docs/experiments.md), the schedule reached the
 public receiver **4 times out of 4** in independent jobs and **0 out of 4**
@@ -127,10 +150,10 @@ flowchart TD
 |---|---|
 | [Policy](src/agent_ifc/core/policy.py) | Immutable reader sets, closed-world authorization checks, stable reason codes |
 | [Provenance](src/agent_ifc/core/provenance.py) | Append-only graph, typed edges, source-to-effect paths |
-| [Runtime](src/agent_ifc/runtime.py) | Independent async jobs, bounded local delegation authority, opaque value references |
+| [Runtime](src/agent_ifc/runtime.py) | Independent async jobs, scoped worker reads, per-job budgets, opaque value references |
 | [Gateway](src/agent_ifc/gateway.py) | Fixed text routes, late checks, one retry after confirmed non-delivery |
 | [Reconciliation](src/agent_ifc/audit.py) | Missing, unexpected, duplicate and conflicting receiver records |
-| [Adapters](docs/adapters.md) | Opt-in local Ollama and a linear LangGraph pipeline |
+| [Adapters](docs/adapters.md) | SQLite mailbox, opt-in local Ollama and a linear LangGraph pipeline |
 | [Regression suites](benchmarks/README.md) | Tournament examples and a second synthetic support domain |
 
 ## Reproduce the checks
@@ -140,6 +163,7 @@ python -m pip install -e ".[dev,langgraph]"
 python -m pytest -q
 python -m benchmarks.paired
 python -m benchmarks.support
+python -m benchmarks.workflows
 python -m benchmarks.paired --case T16 --json
 python ifc_lab.py --test
 python -m mypy
@@ -151,6 +175,11 @@ The [20 paired cases](benchmarks/paired.py) replay its expectations through the
 package. The [nine support pairs](benchmarks/support.py) use separate scenarios
 and expected effects. These deterministic checks test specified outcomes. They
 do not establish production leakage rates or general noninterference.
+
+Successful main-branch [CI builds](https://github.com/bissonette/agent-information-flow-control/actions/workflows/ci.yml)
+provide an `agent-ifc-python` artifact with a wheel, a source distribution
+and their checksums. Extract the source archive to run the examples and
+benchmarks. The wheel contains the library.
 
 ## Trust boundary
 

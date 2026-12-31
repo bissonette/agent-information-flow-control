@@ -24,7 +24,15 @@ bindings and delivery adapters form the trusted computing base.
   A point-in-time directory check cannot enforce atomic revocation on a remote
   service. Require conditional delivery or an immutable recipient set.
 - Test unknown inputs, permission changes and partial failure. Treat missing
-  receipts as an unresolved state. No persistent transaction ledger is provided.
+  receipts as an unresolved state. An optional [SQLite mailbox](docs/adapters.md)
+  persists local effects and receipts in plaintext. Keep every file and backup
+  restricted to the trusted operator. It provides no per-reader database ACL.
+- Grant local worker reads explicitly at each hop. A worker can always see any
+  text passed directly to it. Worker profiles limit named reads via the Job API.
+  Keep grants, arguments and routing under the control of trusted handlers.
+- Bound delegation and inference attempts when handlers may loop. Separate
+  counters limit call counts only. Put independent jobs on separate resources
+  if a blocked database, model call or scheduler can affect another observer.
 
 ## Limits
 

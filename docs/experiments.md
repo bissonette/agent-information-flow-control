@@ -39,6 +39,52 @@ tournament and 18 support executions. Only the simulator implements all
 five modes. The support examples are authored regression tests without
 independent annotation.
 
+## Matched runtime workflows
+
+[Protocol and fixtures fixed before implementation](https://github.com/bissonette/agent-information-flow-control/tree/f0660f2a30f2dcc93311a2052be1d7e75dd11ddc/benchmarks)
+· [Runtime runner](../benchmarks/workflows.py) · [Results by depth](../benchmarks/results/workflows.json)
+· [CI run](https://github.com/bissonette/agent-information-flow-control/actions/runs/52878072239)
+
+```bash
+python -m benchmarks.workflows
+python -m benchmarks.workflows --json
+```
+
+This second comparison runs the actual library. Eight authored workflows
+cover independent notices, private failure, conditional publication, derived
+text, error fallback, a fixed public message after a private read, a public-only
+control and an internal-only control. Each runs in two private worlds at
+delegation depths 0, 1 and 3. Each mode receives the same 51 proposals in
+48 executions. The harness compares the operation, route and exact text of
+each proposal before interpreting the results. The runtime checks access
+before committing anything to a fresh in-memory receiver.
+
+| Treatment | Forbidden public deliveries | Required public deliveries missed | Public traces differ | Exact recipient views |
+|---|---:|---:|---:|---:|
+| Tool rights | 18 | 0/18 | 9/24 pairs | 30/48 |
+| Session label | 0 | 12/18 | 0/24 pairs | 36/48 |
+| Isolated jobs | 0 | 0/18 | 0/24 pairs | 48/48 |
+
+The tool-rights baseline gives all synthetic sources universal reader sets.
+The session treatment encodes a prior private read in the trigger label
+wherever the workflow includes private work. This approximates a session
+that has already seen that input. There is no shared chat history or live
+model in this comparison. The isolated treatment uses independent triggers.
+
+Three private job failures per mode were intentionally induced and detected.
+The expected view in those worlds includes a missing internal delivery and
+a successful scheduled announcement. A matching view can therefore include a
+failed job. Each depth repeats the same eight mechanisms and produces the
+same counts. These repeated trials provide coverage across depths, with no
+increase in independent sample size.
+
+The private root reads the record before delegating in this suite. To test
+return propagation separately, the [child-only example](../examples/child_review.py)
+varies whether the final worker actually opens its input. The public parent
+ignores the returned status. After the worker reads the input, both a normal
+return and an exception restrict the parent's older public message. The
+unused grant control remains public in this example.
+
 ## 2. Run inference and check the receiver
 
 [Protocol 2 source](../benchmarks/model_study.py) ·

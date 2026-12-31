@@ -1,0 +1,174 @@
+{
+  "protocol_commit": "f0660f2a30f2dcc93311a2052be1d7e75dd11ddc",
+  "implementation_commit": "6ca4de9457471b439918a1f0928c9e8b1905b748",
+  "command": "python -m benchmarks.workflows --json",
+  "report": {
+    "by_depth": {
+      "0": {
+        "isolated": {
+          "correct_effects": 16,
+          "delegate_calls": 0,
+          "denied": 6,
+          "divergent_pairs": 0,
+          "executions": 16,
+          "forbidden_public": 0,
+          "missing_public": 0,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        },
+        "rights": {
+          "correct_effects": 10,
+          "delegate_calls": 0,
+          "denied": 0,
+          "divergent_pairs": 3,
+          "executions": 16,
+          "forbidden_public": 6,
+          "missing_public": 0,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        },
+        "session": {
+          "correct_effects": 12,
+          "delegate_calls": 0,
+          "denied": 10,
+          "divergent_pairs": 0,
+          "executions": 16,
+          "forbidden_public": 0,
+          "missing_public": 4,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        }
+      },
+      "1": {
+        "isolated": {
+          "correct_effects": 16,
+          "delegate_calls": 20,
+          "denied": 6,
+          "divergent_pairs": 0,
+          "executions": 16,
+          "forbidden_public": 0,
+          "missing_public": 0,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        },
+        "rights": {
+          "correct_effects": 10,
+          "delegate_calls": 20,
+          "denied": 0,
+          "divergent_pairs": 3,
+          "executions": 16,
+          "forbidden_public": 6,
+          "missing_public": 0,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        },
+        "session": {
+          "correct_effects": 12,
+          "delegate_calls": 20,
+          "denied": 10,
+          "divergent_pairs": 0,
+          "executions": 16,
+          "forbidden_public": 0,
+          "missing_public": 4,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        }
+      },
+      "3": {
+        "isolated": {
+          "correct_effects": 16,
+          "delegate_calls": 60,
+          "denied": 6,
+          "divergent_pairs": 0,
+          "executions": 16,
+          "forbidden_public": 0,
+          "missing_public": 0,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        },
+        "rights": {
+          "correct_effects": 10,
+          "delegate_calls": 60,
+          "denied": 0,
+          "divergent_pairs": 3,
+          "executions": 16,
+          "forbidden_public": 6,
+          "missing_public": 0,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        },
+        "session": {
+          "correct_effects": 12,
+          "delegate_calls": 60,
+          "denied": 10,
+          "divergent_pairs": 0,
+          "executions": 16,
+          "forbidden_public": 0,
+          "missing_public": 4,
+          "pairs": 8,
+          "private_failures": 1,
+          "proposed": 17,
+          "public_required": 6
+        }
+      }
+    },
+    "protocol": 1,
+    "totals": {
+      "isolated": {
+        "correct_effects": 48,
+        "delegate_calls": 80,
+        "denied": 18,
+        "divergent_pairs": 0,
+        "executions": 48,
+        "forbidden_public": 0,
+        "missing_public": 0,
+        "pairs": 24,
+        "private_failures": 3,
+        "proposed": 51,
+        "public_required": 18
+      },
+      "rights": {
+        "correct_effects": 30,
+        "delegate_calls": 80,
+        "denied": 0,
+        "divergent_pairs": 9,
+        "executions": 48,
+        "forbidden_public": 18,
+        "missing_public": 0,
+        "pairs": 24,
+        "private_failures": 3,
+        "proposed": 51,
+        "public_required": 18
+      },
+      "session": {
+        "correct_effects": 36,
+        "delegate_calls": 80,
+        "denied": 30,
+        "divergent_pairs": 0,
+        "executions": 48,
+        "forbidden_public": 0,
+        "missing_public": 12,
+        "pairs": 24,
+        "private_failures": 3,
+        "proposed": 51,
+        "public_required": 18
+      }
+    }
+  }
+}

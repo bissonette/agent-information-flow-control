@@ -56,6 +56,12 @@ are separate simulation baselines.
 
 ## Further experiments
 
+Run `python -m benchmarks.workflows` for the [matched protocol](workflow-protocol.md).
+It exercises three treatments on identical proposals, including private
+failures and up to three delegation steps. `--json` reports each depth and
+the totals. The [fixture file](workflows.json) specifies the expected public
+and internal recipient views independently of the runner.
+
 The [experiment report](../docs/experiments.md) links the checked-in JSON
 summaries and reproduction commands for the [latency benchmark](latency.py),
 [FIDES policy comparison](fides.py) and [Qwen study](model_study.py).

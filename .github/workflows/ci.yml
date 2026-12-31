@@ -54,9 +54,23 @@ jobs:
           .venv-smoke/bin/python -m pip install --no-deps dist/*.whl
           .venv-smoke/bin/python examples/tournament.py
           .venv-smoke/bin/python -m examples.child_review
+          mkdir -p .venv-smoke/source
+          tar -xzf dist/*.tar.gz -C .venv-smoke/source --strip-components=1
+          (cd .venv-smoke/source && ../bin/python -m benchmarks.workflows)
+          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS)
       - name: Check package types
         if: matrix.python == '3.12'
         run: python -m mypy
       - name: Lint library and tests
         if: always() && matrix.python == '3.12'
         run: python -m ruff check src tests benchmarks examples
+      - name: Save tested distributions for this commit
+        if: success() && matrix.python == '3.12' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-ifc-python
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS
+          if-no-files-found: error

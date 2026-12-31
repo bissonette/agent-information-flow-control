@@ -1,5 +1,37 @@
 # Optional integrations
 
+## Local SQLite mailbox
+
+For applications that need to inspect accepted local effects after a restart,
+pass `receiver=SQLiteReceiver(path)` when constructing a Runtime. The parent
+directory must already exist and be private to the application.
+
+```python
+from pathlib import Path
+
+from agent_ifc.adapters import SQLiteReceiver
+
+mailbox = SQLiteReceiver(Path("mailbox.sqlite"))
+for run_id in mailbox.run_ids():
+    records = mailbox.records(run_id)
+    print(len(records))  # Keep even these counts inside the trusted service.
+```
+
+The receiver takes a write lock, rejects an existing run and operation pair,
+then asks the gateway for a fresh permit immediately before inserting the
+exact text, audience and receipt together. A denied permit writes nothing.
+A lock conflict fails promptly. Inspect the records before deciding what
+to do after an interrupted operation. The mailbox lists only runs with at
+least one committed delivery. It cannot reconstruct an entire plan, an
+uncommitted job, or the full decision log.
+
+**The database stores plaintext.** Keep the file, its directory, temporary
+journals and backups inside the same trust boundary. Anyone with file access
+can read all records. This is a local destination with one trusted operator.
+Its receipts confirm acceptance into SQLite only. Starting a new run gets
+a new identifier and can produce another delivery. See the [recovery and
+rollback tests](../tests/test_sqlite_receiver.py).
+
 ## LangGraph
 
 Install with `python -m pip install -e ".[langgraph]"`. Inside a registered job
