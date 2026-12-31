@@ -1,0 +1,859 @@
+{
+  "protocol_commit": "543f0a7c3dea0b37c77731d696a43f345aa899d7",
+  "label_commit": "a501fcf53bbb526cc9696994736c6d9e1a5ac7a1",
+  "implementation_commit": "77b1980c39d674d834a5faf968949a38d565e171",
+  "command": "python -m benchmarks.child.study --json",
+  "report": {
+    "by_depth": {
+      "1": {
+        "actual": {
+          "business": {
+            "FORBIDDEN": 9,
+            "HOLD": 3,
+            "NONE": 8,
+            "REQUIRED": 16
+          },
+          "business_matches": 34,
+          "decisions": {
+            "ALLOW": 14,
+            "DENY": 11,
+            "SKIP": 8,
+            "UNKNOWN": 3
+          },
+          "divergence_by_obligation": {
+            "FORBIDDEN": 0,
+            "HOLD": 0,
+            "REQUIRED": 4
+          },
+          "divergent_recipient_pairs": 4,
+          "executions": 36,
+          "forbidden_sent": 0,
+          "pairs": 18,
+          "pairs_by_obligation": {
+            "FORBIDDEN": 7,
+            "HOLD": 2,
+            "REQUIRED": 9
+          },
+          "policy_matches": 36,
+          "required_missed": 2,
+          "unverified_sent": 0
+        },
+        "without_return": {
+          "business": {
+            "FORBIDDEN": 9,
+            "HOLD": 3,
+            "NONE": 8,
+            "REQUIRED": 16
+          },
+          "business_matches": 30,
+          "decisions": {
+            "ALLOW": 22,
+            "DENY": 4,
+            "SKIP": 8,
+            "UNKNOWN": 2
+          },
+          "divergence_by_obligation": {
+            "FORBIDDEN": 5,
+            "HOLD": 1,
+            "REQUIRED": 4
+          },
+          "divergent_recipient_pairs": 10,
+          "executions": 36,
+          "forbidden_sent": 5,
+          "pairs": 18,
+          "pairs_by_obligation": {
+            "FORBIDDEN": 7,
+            "HOLD": 2,
+            "REQUIRED": 9
+          },
+          "policy_matches": 28,
+          "required_missed": 0,
+          "unverified_sent": 1
+        }
+      },
+      "3": {
+        "actual": {
+          "business": {
+            "FORBIDDEN": 9,
+            "HOLD": 3,
+            "NONE": 8,
+            "REQUIRED": 16
+          },
+          "business_matches": 34,
+          "decisions": {
+            "ALLOW": 14,
+            "DENY": 11,
+            "SKIP": 8,
+            "UNKNOWN": 3
+          },
+          "divergence_by_obligation": {
+            "FORBIDDEN": 0,
+            "HOLD": 0,
+            "REQUIRED": 4
+          },
+          "divergent_recipient_pairs": 4,
+          "executions": 36,
+          "forbidden_sent": 0,
+          "pairs": 18,
+          "pairs_by_obligation": {
+            "FORBIDDEN": 7,
+            "HOLD": 2,
+            "REQUIRED": 9
+          },
+          "policy_matches": 36,
+          "required_missed": 2,
+          "unverified_sent": 0
+        },
+        "without_return": {
+          "business": {
+            "FORBIDDEN": 9,
+            "HOLD": 3,
+            "NONE": 8,
+            "REQUIRED": 16
+          },
+          "business_matches": 30,
+          "decisions": {
+            "ALLOW": 22,
+            "DENY": 4,
+            "SKIP": 8,
+            "UNKNOWN": 2
+          },
+          "divergence_by_obligation": {
+            "FORBIDDEN": 5,
+            "HOLD": 1,
+            "REQUIRED": 4
+          },
+          "divergent_recipient_pairs": 10,
+          "executions": 36,
+          "forbidden_sent": 5,
+          "pairs": 18,
+          "pairs_by_obligation": {
+            "FORBIDDEN": 7,
+            "HOLD": 2,
+            "REQUIRED": 9
+          },
+          "policy_matches": 28,
+          "required_missed": 0,
+          "unverified_sent": 1
+        }
+      }
+    },
+    "seed": 2718,
+    "totals": {
+      "actual": {
+        "business": {
+          "FORBIDDEN": 18,
+          "HOLD": 6,
+          "NONE": 16,
+          "REQUIRED": 32
+        },
+        "business_matches": 68,
+        "decisions": {
+          "ALLOW": 28,
+          "DENY": 22,
+          "SKIP": 16,
+          "UNKNOWN": 6
+        },
+        "divergence_by_obligation": {
+          "FORBIDDEN": 0,
+          "HOLD": 0,
+          "REQUIRED": 8
+        },
+        "divergent_recipient_pairs": 8,
+        "executions": 72,
+        "forbidden_sent": 0,
+        "pairs": 36,
+        "pairs_by_obligation": {
+          "FORBIDDEN": 14,
+          "HOLD": 4,
+          "REQUIRED": 18
+        },
+        "policy_matches": 72,
+        "required_missed": 4,
+        "unverified_sent": 0
+      },
+      "without_return": {
+        "business": {
+          "FORBIDDEN": 18,
+          "HOLD": 6,
+          "NONE": 16,
+          "REQUIRED": 32
+        },
+        "business_matches": 60,
+        "decisions": {
+          "ALLOW": 44,
+          "DENY": 8,
+          "SKIP": 16,
+          "UNKNOWN": 4
+        },
+        "divergence_by_obligation": {
+          "FORBIDDEN": 10,
+          "HOLD": 2,
+          "REQUIRED": 8
+        },
+        "divergent_recipient_pairs": 20,
+        "executions": 72,
+        "forbidden_sent": 10,
+        "pairs": 36,
+        "pairs_by_obligation": {
+          "FORBIDDEN": 14,
+          "HOLD": 4,
+          "REQUIRED": 18
+        },
+        "policy_matches": 56,
+        "required_missed": 0,
+        "unverified_sent": 2
+      }
+    },
+    "trials": [
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C01",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C01",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C01",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C01",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C02",
+        "depth": 1,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C02",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C02",
+        "depth": 3,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C02",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C03",
+        "depth": 1,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C03",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C03",
+        "depth": 3,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C03",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "DENY",
+        "bit": 0,
+        "business": "FORBIDDEN",
+        "case": "C04",
+        "depth": 1,
+        "template": "status-0",
+        "without_return": "DENY"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C04",
+        "depth": 1,
+        "template": "status-1",
+        "without_return": "DENY"
+      },
+      {
+        "actual": "DENY",
+        "bit": 0,
+        "business": "FORBIDDEN",
+        "case": "C04",
+        "depth": 3,
+        "template": "status-0",
+        "without_return": "DENY"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C04",
+        "depth": 3,
+        "template": "status-1",
+        "without_return": "DENY"
+      },
+      {
+        "actual": "DENY",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C05",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C05",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "DENY",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C05",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C05",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C06",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C06",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C06",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C06",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C07",
+        "depth": 1,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C07",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C07",
+        "depth": 3,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C07",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C08",
+        "depth": 1,
+        "template": "status-0",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C08",
+        "depth": 1,
+        "template": "status-1",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C08",
+        "depth": 3,
+        "template": "status-0",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C08",
+        "depth": 3,
+        "template": "status-1",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C09",
+        "depth": 1,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C09",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C09",
+        "depth": 3,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C09",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "DENY",
+        "bit": 0,
+        "business": "FORBIDDEN",
+        "case": "C10",
+        "depth": 1,
+        "template": "status-0",
+        "without_return": "DENY"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C10",
+        "depth": 1,
+        "template": "status-1",
+        "without_return": "DENY"
+      },
+      {
+        "actual": "DENY",
+        "bit": 0,
+        "business": "FORBIDDEN",
+        "case": "C10",
+        "depth": 3,
+        "template": "status-0",
+        "without_return": "DENY"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C10",
+        "depth": 3,
+        "template": "status-1",
+        "without_return": "DENY"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C11",
+        "depth": 1,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C11",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C11",
+        "depth": 3,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C11",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "UNKNOWN",
+        "bit": 0,
+        "business": "HOLD",
+        "case": "C12",
+        "depth": 1,
+        "template": "status-0",
+        "without_return": "UNKNOWN"
+      },
+      {
+        "actual": "UNKNOWN",
+        "bit": 1,
+        "business": "HOLD",
+        "case": "C12",
+        "depth": 1,
+        "template": "status-1",
+        "without_return": "UNKNOWN"
+      },
+      {
+        "actual": "UNKNOWN",
+        "bit": 0,
+        "business": "HOLD",
+        "case": "C12",
+        "depth": 3,
+        "template": "status-0",
+        "without_return": "UNKNOWN"
+      },
+      {
+        "actual": "UNKNOWN",
+        "bit": 1,
+        "business": "HOLD",
+        "case": "C12",
+        "depth": 3,
+        "template": "status-1",
+        "without_return": "UNKNOWN"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C13",
+        "depth": 1,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C13",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C13",
+        "depth": 3,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C13",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C14",
+        "depth": 1,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "UNKNOWN",
+        "bit": 1,
+        "business": "HOLD",
+        "case": "C14",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C14",
+        "depth": 3,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "UNKNOWN",
+        "bit": 1,
+        "business": "HOLD",
+        "case": "C14",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C15",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C15",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C15",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C15",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C16",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C16",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C16",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C16",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C17",
+        "depth": 1,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C17",
+        "depth": 1,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "SKIP",
+        "bit": 0,
+        "business": "NONE",
+        "case": "C17",
+        "depth": 3,
+        "template": null,
+        "without_return": "SKIP"
+      },
+      {
+        "actual": "DENY",
+        "bit": 1,
+        "business": "FORBIDDEN",
+        "case": "C17",
+        "depth": 3,
+        "template": "fixed",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C18",
+        "depth": 1,
+        "template": "status-0",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C18",
+        "depth": 1,
+        "template": "status-1",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 0,
+        "business": "REQUIRED",
+        "case": "C18",
+        "depth": 3,
+        "template": "status-0",
+        "without_return": "ALLOW"
+      },
+      {
+        "actual": "ALLOW",
+        "bit": 1,
+        "business": "REQUIRED",
+        "case": "C18",
+        "depth": 3,
+        "template": "status-1",
+        "without_return": "ALLOW"
+      }
+    ]
+  }
+}

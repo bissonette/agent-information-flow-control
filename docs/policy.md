@@ -115,3 +115,38 @@ attempts. Zero disables the operation. Exceeding a limit raises
 node. The handler may catch it. Previously observed inputs remain in scope.
 Limits count calls across the tree, including sibling calls. They do not
 reserve CPU, token capacity, storage or wall-clock time.
+
+## Explain a recorded decision
+
+Use the original event object from a trusted runtime result. The following
+snippet continues the [runtime example](../README.md#use-the-runtime).
+
+```python
+from agent_ifc import Kind, explain
+
+for event in result.events:
+    record = explain(result, event)
+    print(record.operation_id, record.policy_version, record.verdict, record.reasons)
+    for path in record.paths:
+        print(path.source_id, path.version, path.input_index, path.operations)
+        if Kind.RETURN in path.edges:
+            print("The worker's final context reached this input")
+```
+
+The verdict and reasons are the ones recorded at the time, even if access
+has since changed. A copied event or an event from a different run raises
+`ValueError`. Object identity is a consistency check within the trusted host.
+It cannot authenticate a result provided by another process.
+
+Each path witnesses a source ID and version reaching a direct input of the
+effect. Input positions start at zero. `edges[i]` connects `operations[i]`
+to `operations[i + 1]`. The last edge is available as `kind`. If several
+paths connect the same source version to that input, the explanation shows
+one, preferring worker returns. It cannot establish that the text actually
+contains any particular fact. `complete` describes provenance coverage.
+Rights can still be unknown, and reasons apply to the entire decision.
+
+`record.to_dict()` creates a JSON-compatible copy. It omits message bodies,
+reader sets and runtime-generated node IDs. Restrict its audience like the
+audit log. Source and route names, versions and the existence of a call
+can all reveal private information. Use opaque identifiers.

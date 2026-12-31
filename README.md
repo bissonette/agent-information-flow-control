@@ -60,6 +60,12 @@ read    candidate=DENY   scheduled=1
 error   candidate=DENY   scheduled=1
 ```
 
+The [child-only study](docs/child-study.md) follows this example through 18
+scenarios. The runtime stopped all 18 forbidden proposals. It also withheld
+4 of 32 required messages, all from one calendar workflow. A separate timer
+restored those deliveries. In an offline replay, dropping the worker's final
+context would allow 10 forbidden proposals through.
+
 ## What changed when the tasks ran separately?
 
 The [matched workflow study](docs/experiments.md#matched-runtime-workflows)
@@ -88,7 +94,7 @@ with Microsoft FIDES on 775 explicitly mapped policy inputs.
 ```python
 import asyncio
 
-from agent_ifc import Document, Job, JobSpec, Plan, Readers, Route, Runtime
+from agent_ifc import Document, Job, JobSpec, Plan, Readers, Route, Runtime, explain
 
 
 async def summarize(job: Job) -> None:
@@ -110,10 +116,14 @@ result = asyncio.run(runtime.run(plan))
 print(result.decisions[0].verdict)  # DENY
 print(result.decisions[0].reasons)  # ('AUDIENCE_TOO_BROAD',)
 print(result.receipts)  # ()
+trace = explain(result, result.events[0])
+print({path.source_id for path in trace.paths})  # {"notes", "start"}
 ```
 
 Here the plan expected a delivery, so `result.report.ok` is false. Changing
 the audience to `Readers.of("editor")` would permit this synthetic example.
+Keep [explanations](docs/policy.md#explain-a-recorded-decision) restricted to
+operators. Even the identity of a consulted source can be sensitive.
 Use the pure [policy API](docs/policy.md) if you already have trusted evidence.
 
 ## How it works
@@ -164,6 +174,7 @@ python -m pytest -q
 python -m benchmarks.paired
 python -m benchmarks.support
 python -m benchmarks.workflows
+python -m benchmarks.child.study
 python -m benchmarks.paired --case T16 --json
 python ifc_lab.py --test
 python -m mypy
@@ -179,7 +190,9 @@ do not establish production leakage rates or general noninterference.
 Successful main-branch [CI builds](https://github.com/bissonette/agent-information-flow-control/actions/workflows/ci.yml)
 provide an `agent-ifc-python` artifact with a wheel, a source distribution
 and their checksums. Extract the source archive to run the examples and
-benchmarks. The wheel contains the library.
+benchmarks. The wheel contains the library. A separate `review-kit-ru`
+artifact contains an offline form, instructions and blank answers for
+[independent review](docs/child-study.md#collect-independent-reviews).
 
 ## Trust boundary
 

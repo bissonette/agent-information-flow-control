@@ -12,6 +12,8 @@ from benchmarks.child.study import HERE, Trial, study, summarize, verify
 class ChildStudyTests(unittest.IsolatedAsyncioTestCase):
     async def test_complete_study_and_denominators(self):
         report = await study()
+        published = HERE.parent / "results" / "child.json"
+        self.assertEqual(report, json.loads(published.read_text(encoding="utf-8"))["report"])
         self.assertEqual(len(report["trials"]), 72)
         self.assertEqual(report["by_depth"]["1"], report["by_depth"]["3"])
         full = report["totals"]["actual"]

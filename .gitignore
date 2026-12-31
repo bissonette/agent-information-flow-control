@@ -21,6 +21,11 @@ htmlcov/
 *.db-shm
 *.db-wal
 .runs/
+review-kit/
+/draft*.json
+/answers*.json
+/first.json
+/second.json
 .vscode/
 .idea/
 .DS_Store

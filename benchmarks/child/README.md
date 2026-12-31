@@ -5,7 +5,7 @@
 In each [fictional case](cases.json) only the final worker actually opens the
 record, except in the unused control. The parent starts with a public notice.
 The parent and intermediate workers also hold read authority. They may
-delegate the same narrowly scoped read and forwards the response unchanged.
+delegate the same narrowly scoped read. Relays forward the response unchanged.
 Run a single child and a chain of three workers. Every run also includes
 a separate, mandatory public clock message. The clock job never sees review
 state. Use a fresh in-memory receiver per run. No model or network is involved.
@@ -74,3 +74,11 @@ forbidden releases, unverified releases, missed required actions, divergence
 of recipient traces, and correct policy outcomes. Report changes by case and
 depth. Different authorized status reports may legitimately differ. No
 estimate of production risk or significance test is planned.
+
+## Reproduction and independent review
+
+Run `python -m benchmarks.child.study --json` from the checkout. The
+[report](../../docs/child-study.md) links the protocol and reference
+annotations at their original commits. To prepare a blind assignment in a
+new directory, run `python -m benchmarks.child.packet review-kit`. Share
+only the three files created there.
