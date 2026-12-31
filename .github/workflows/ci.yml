@@ -45,6 +45,7 @@ jobs:
           python -m benchmarks.workflows
           python examples/tournament.py
           python -m examples.explain
+          python -m examples.child_review
       - name: Build distribution and check a dependency-free installation
         if: matrix.python == '3.12'
         run: |
@@ -52,6 +53,7 @@ jobs:
           python -m venv .venv-smoke
           .venv-smoke/bin/python -m pip install --no-deps dist/*.whl
           .venv-smoke/bin/python examples/tournament.py
+          .venv-smoke/bin/python -m examples.child_review
       - name: Check package types
         if: matrix.python == '3.12'
         run: python -m mypy

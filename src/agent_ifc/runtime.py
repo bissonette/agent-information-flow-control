@@ -50,6 +50,15 @@ Handler: TypeAlias = Callable[["Job"], Awaitable[None]]
 Delegate: TypeAlias = Callable[["Job", tuple[Value, ...]], Value]
 
 
+def _input_names(names: tuple[str, ...]) -> frozenset[str]:
+    if type(names) is not tuple or not all(type(name) is str for name in names):
+        raise TypeError("expected a tuple of input names")
+    unique = frozenset(names)
+    if len(unique) != len(names):
+        raise ValueError("duplicate delegated input")
+    return unique
+
+
 class FlowBlocked(PermissionError):
     """Raised before a prohibited or unverifiable inference request."""
 
@@ -73,6 +82,7 @@ class _Run:
     graph: Graph
     gateway: Gateway
     delegates: Mapping[str, Delegate]
+    delegate_inputs: Mapping[str, frozenset[str]]
     decisions: list[Decision] = field(default_factory=list)
 
 
@@ -80,12 +90,14 @@ class Job:
     """Bound to a single invocation. Use Runtime.run to create root jobs."""
 
     def __init__(
-        self, run: _Run, spec: JobSpec, activation: Node, *, parent: Job | None = None
+        self, run: _Run, spec: JobSpec, activation: Node, *,
+        parent: Job | None = None, grants: frozenset[str] = frozenset(),
     ) -> None:
         self._run = run
         self._spec = spec
         self._context = activation
         self._child = parent is not None
+        self._inputs = grants if self._child else frozenset(spec.inputs)
         self._attempts: dict[str, int] = (
             parent._attempts if parent is not None else {"delegations": 0, "inferences": 0}
         )
@@ -138,7 +150,7 @@ class Job:
     def input(self, name: str) -> Value:
         """Read a pre-authorized local input. Reading raises the whole job context."""
         self._active()
-        if self._child or name not in (*self._spec.inputs, self._spec.trigger):
+        if name not in self._inputs and (self._child or name != self._spec.trigger):
             raise PermissionError("input not declared")
         directory = self._run.gateway.directory
         doc = directory.sources[name]
@@ -166,18 +178,26 @@ class Job:
         text = transform(texts)
         return self._remember(text, self._step("output"))
 
-    def delegate(self, name: str, *values: Value) -> Value:
+    def delegate(
+        self, name: str, *values: Value, grant_inputs: tuple[str, ...] = ()
+    ) -> Value:
         """Delegate to a registered local worker in the same trust domain.
 
-        The child has no direct source, provider or delivery permissions. Parent
-        activation influences even a zero-argument child and an error return.
+        Named reads require the caller's authority, the worker's registered
+        profile and an explicit grant at each hop. The child has no provider
+        or delivery permissions. Reads influence even an error return.
         """
         self._charge("delegations", self._spec.max_delegations)
         if name not in self._run.delegates:
             raise PermissionError("worker not registered")
+        grants = _input_names(grant_inputs)
+        if grants and not (
+            grants <= self._inputs and grants <= self._run.delegate_inputs.get(name, frozenset())
+        ):
+            raise PermissionError("delegated input not authorized")
         texts, edges = self._extract(values)
         spawn = self._run.graph.derive("delegate", (Edge(Kind.SPAWN, self._context), *edges))
-        child = Job(self._run, self._spec, spawn, parent=self)
+        child = Job(self._run, self._spec, spawn, parent=self, grants=grants)
         args = tuple(child._remember(t, e.parent) for t, e in zip(texts, edges, strict=True))
         try:
             returned = self._run.delegates[name](child, args)
@@ -236,6 +256,7 @@ class Runtime:
         handlers: Mapping[str, Handler],
         *,
         delegates: Mapping[str, Delegate] | None = None,
+        delegate_inputs: Mapping[str, tuple[str, ...]] | None = None,
         receiver: Receiver | None = None,
         policy_version: str = "v1",
     ) -> None:
@@ -248,6 +269,15 @@ class Runtime:
         self._directory = Directory(sources, routes, policy_version)
         self._handlers = dict(handlers)
         self._delegates = dict(delegates or {})
+        self._delegate_inputs: dict[str, frozenset[str]] = {}
+        if delegate_inputs is not None:
+            if not isinstance(delegate_inputs, Mapping):
+                raise TypeError("expected worker input profiles")
+            for worker, names in delegate_inputs.items():
+                profile = _input_names(names)
+                if worker not in self._delegates or not profile.issubset(self._directory.sources):
+                    raise ValueError("unknown worker or input in profile")
+                self._delegate_inputs[worker] = profile
         self._receiver = receiver
 
     def set_rights(self, source_id: str, version: str, readers: Readers | None) -> None:
@@ -280,7 +310,7 @@ class Runtime:
         obligations = tuple(Obligation(j.name, j.route, j.required) for j in plan.jobs)
         receiver = self._receiver if self._receiver is not None else MemoryReceiver()
         gateway = Gateway(self._directory, receiver)
-        run = _Run(Graph(), gateway, self._delegates)
+        run = _Run(Graph(), gateway, self._delegates, self._delegate_inputs)
         outcomes = await asyncio.gather(
             *(self._invoke(run, job) for job in plan.jobs), return_exceptions=True
         )
