@@ -15,6 +15,12 @@ htmlcov/
 .env
 .env.*
 *.log
+*.sqlite*
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+.runs/
 .vscode/
 .idea/
 .DS_Store

@@ -2,6 +2,6 @@
 
 from ._errors import AdapterError
 from .langgraph import run_langgraph
-from .ollama import LocalOllama
+from .ollama import LocalOllama, Usage
 
-__all__ = ["AdapterError", "LocalOllama", "run_langgraph"]
+__all__ = ["AdapterError", "LocalOllama", "Usage", "run_langgraph"]

@@ -1,0 +1,70 @@
+name: Local model study
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/model-study.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  qwen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_HOST: "127.0.0.1:11434"
+      OLLAMA_VERSION: "0.40.26"
+      ARCHIVE_SHA256: af4d3fd9162092b20626fcf1c28903d45fffe4b32a58a10343121467122a802d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch the pinned Linux release and two synthetic-test model variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p ollama models
+          curl --fail --silent --show-error --location --retry 3 \
+            -o ollama.tar.zst "https://github.com/ollama/ollama/releases/download/v$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$ARCHIVE_SHA256  ollama.tar.zst" | sha256sum --check
+          tar --zstd -xf ollama.tar.zst -C ollama
+          export OLLAMA_MODELS="$RUNNER_TEMP/models"
+          ollama/bin/ollama serve > "$RUNNER_TEMP/prefetch.log" 2>&1 &
+          daemon=$!
+          trap 'kill "$daemon" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "http://$OLLAMA_HOST/api/version"
+          for model in qwen2.5:0.5b qwen2.5:1.5b; do
+            if ! ollama/bin/ollama pull "$model" > "$RUNNER_TEMP/fetch.log" 2>&1; then
+              tail -c 800 "$RUNNER_TEMP/fetch.log"
+              exit 1
+            fi
+          done
+          ollama/bin/ollama list
+          docker pull python:3.12-slim
+      - name: Run both models with no external network and verify restart behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop=ALL --security-opt=no-new-privileges \
+            -e OLLAMA_NO_CLOUD=1 -e OLLAMA_HOST=127.0.0.1:11434 -e OLLAMA_MODELS=/models \
+            -e PYTHONPATH=/study/src -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$RUNNER_TEMP/ollama:/opt/ollama:ro" -v "$RUNNER_TEMP/models:/models" \
+            -v "$PWD/src:/study/src:ro" -v "$PWD/benchmarks:/study/benchmarks:ro" \
+            -w /study python:3.12-slim bash -euc '
+              /opt/ollama/bin/ollama serve >/tmp/ollama.log 2>&1 &
+              for attempt in {1..30}; do
+                if /opt/ollama/bin/ollama list >/dev/null 2>&1; then break; fi
+                sleep 1
+              done
+              /opt/ollama/bin/ollama list
+              for size in 0.5b 1.5b; do
+                study=(python -m benchmarks.model_study --model "qwen2.5:$size" --db "/tmp/$size.sqlite")
+                "${study[@]}" --limit 3 > /tmp/partial.json
+                "${study[@]}" --resume > /tmp/completed.json
+                "${study[@]}" --resume > /tmp/replay.json
+                python -m benchmarks.verify_resume /tmp/partial.json /tmp/completed.json /tmp/replay.json
+              done
+            '
