@@ -1,6 +1,7 @@
 """Root preservation, graph ownership and audit path regression tests."""
 
 from dataclasses import FrozenInstanceError, replace
+from itertools import product
 from typing import cast
 from unittest import TestCase
 
@@ -29,6 +30,31 @@ class ProvenanceTests(TestCase):
         self.assertEqual(self.graph.path(publish, self.roster), (*expected, publish.id))
         self.assertEqual(self.graph.path(publish, self.notice), (self.public.id, publish.id))
         self.assertIs(self.graph.get(publish.id), publish)
+
+    def test_union_paths_match_flattened_reference_including_gaps_and_duplicates(self) -> None:
+        mixed = self.graph.derive(
+            "mixed", (Edge(Kind.DATA, self.private), Edge(Kind.CONTEXT, self.public))
+        )
+        partial = self.graph.derive(
+            "partial", (Edge(Kind.DATA, self.private), Edge(Kind.STATE, self.graph.unknown()))
+        )
+        nodes = (self.private, self.public, self.graph.unknown(),
+                 self.graph.source(replace(self.roster, at_read=Readers.all())), mixed, partial)
+        checked = 0
+        for size in range(5):
+            for parents in product(nodes, repeat=size):
+                edges = tuple(Edge(Kind.DATA, node) for node in parents)
+                combined = self.graph.derive("combine", edges)
+                roots = frozenset(root for node in parents for root in node.evidence.roots)
+                expected = Evidence(roots, bool(parents) and all(n.evidence.complete for n in parents))
+                self.assertEqual(combined.evidence, expected)
+                self.assertEqual(combined.parents, edges)
+                for root in roots:
+                    paths = [self.graph.path(n, root) for n in parents if root in n.evidence.roots]
+                    self.assertEqual(self.graph.path(combined, root),
+                                     (*min(paths, key=len), combined.id))
+                checked += 1
+        self.assertEqual(checked, 1555)
 
     def test_root_identity_includes_version_and_read_time_rights(self) -> None:
         later = replace(self.roster, version="v2")

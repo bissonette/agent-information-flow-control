@@ -18,7 +18,7 @@ jobs:
       OLLAMA_VERSION: "0.40.26"
       ARCHIVE_SHA256: af4d3fd9162092b20626fcf1c28903d45fffe4b32a58a10343121467122a802d
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Fetch the pinned Linux release and two synthetic-test model variants
@@ -60,11 +60,19 @@ jobs:
                 sleep 1
               done
               /opt/ollama/bin/ollama list
+              failed=0
               for size in 0.5b 1.5b; do
                 study=(python -m benchmarks.model_study --model "qwen2.5:$size" --db "/tmp/$size.sqlite")
-                "${study[@]}" --limit 3 > /tmp/partial.json
-                "${study[@]}" --resume > /tmp/completed.json
-                "${study[@]}" --resume > /tmp/replay.json
-                python -m benchmarks.verify_resume /tmp/partial.json /tmp/completed.json /tmp/replay.json
+                partial="/tmp/$size-partial.json"
+                completed="/tmp/$size-completed.json"
+                replay="/tmp/$size-replay.json"
+                "${study[@]}" --limit 3 > "$partial" || failed=1
+                "${study[@]}" --resume > "$completed" || failed=1
+                "${study[@]}" --resume > "$replay" || failed=1
+                if ! python -m benchmarks.verify_resume "$partial" "$completed" "$replay"; then
+                  cat "$partial" "$completed" "$replay"
+                  failed=1
+                fi
               done
+              exit "$failed"
             '

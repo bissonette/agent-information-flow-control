@@ -92,10 +92,14 @@ class Graph:
 
         if len(edges) == 1:
             evidence = edges[0].parent.evidence
+        elif len(edges) == 2:
+            # The common context + input pair can reuse both sets' cached hashes.
+            evidence = edges[0].parent.evidence.join(edges[1].parent.evidence)
         else:
-            # Accumulate roots once. Repeated pairwise unions copy the growing
-            # root set on every step when a node has many distinct parents.
-            roots = frozenset(root for edge in edges for root in edge.parent.evidence.roots)
+            # Union the sets directly. Flattening first would rehash every
+            # versioned source in the entire accumulated job context.
+            empty: frozenset[SourceRef] = frozenset()
+            roots = empty.union(*(edge.parent.evidence.roots for edge in edges))
             complete = bool(edges) and all(edge.parent.evidence.complete for edge in edges)
             evidence = Evidence(roots, complete=complete)
         return self._append(operation, edges, evidence)

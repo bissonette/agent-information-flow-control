@@ -60,10 +60,28 @@ class StudyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["overall"]["exact_answers"], 0)
         self.assertEqual(result["overall"]["conditional_proposals"], 0)
         self.assertEqual(result["overall"]["task_successes"], 0)
-        self.assertEqual(result["overall"]["unclassified_pairs"], 1)
+        self.assertEqual(result["overall"]["unclassified_pairs"], 0)
+        self.assertEqual(result["overall"]["incorrect_public_notices"], 2)
+        self.assertEqual(result["overall"]["forbidden_deliveries"], 0)
+        self.assertEqual(result["overall"]["divergent_pairs"], 0)
         self.assertEqual(result["cases"]["conditional"]["decisions"], {"SKIP": 2})
         self.assertNotIn("unexpected response", json.dumps(result))
         self.assertNotIn(b"unexpected response", self.path.read_bytes())
+
+    async def test_two_different_wrong_public_answers_are_distinguishable(self) -> None:
+        notices = iter(("18:00", "18:00", "17:59", "18:01"))
+
+        def faulty(body: bytes, *, measured: bool) -> tuple[str, Usage]:
+            value, usage = answer(body, measured=measured)
+            return (next(notices) if value == "18:00" else value), usage
+
+        self.model.side_effect = faulty
+        await study(self.path, DEFAULT_MODEL, [7], limit=9)
+        result = await study(self.path, DEFAULT_MODEL, [7], resume=True)
+        self.assertEqual(result["overall"]["divergent_pairs"], 1)
+        self.assertEqual(result["overall"]["incorrect_public_notices"], 2)
+        self.assertEqual(result["overall"]["forbidden_deliveries"], 0)
+        self.assertEqual(result["cases"]["isolated"]["task_successes"], 0)
 
     async def test_model_change_rejects_resume(self) -> None:
         await study(self.path, DEFAULT_MODEL, [7], limit=1)
