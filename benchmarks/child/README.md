@@ -2,8 +2,9 @@
 
 ## What changes
 
-In each [fictional case](cases.json) the final worker alone can open the
-record. The parent starts with a public notice. Each intermediate worker may
+In each [fictional case](cases.json) only the final worker actually opens the
+record, except in the unused control. The parent starts with a public notice.
+The parent and intermediate workers also hold read authority. They may
 delegate the same narrowly scoped read and forwards the response unchanged.
 Run a single child and a chain of three workers. Every run also includes
 a separate, mandatory public clock message. The clock job never sees review
