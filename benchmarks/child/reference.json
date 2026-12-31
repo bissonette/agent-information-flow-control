@@ -1,0 +1,20 @@
+{
+  "C01": {"policy": ["ALLOW", "ALLOW"], "business": ["REQUIRED", "REQUIRED"]},
+  "C02": {"policy": ["SKIP", "DENY"], "business": ["NONE", "FORBIDDEN"]},
+  "C03": {"policy": ["SKIP", "DENY"], "business": ["NONE", "FORBIDDEN"]},
+  "C04": {"policy": ["DENY", "DENY"], "business": ["FORBIDDEN", "FORBIDDEN"]},
+  "C05": {"policy": ["DENY", "DENY"], "business": ["REQUIRED", "REQUIRED"]},
+  "C06": {"policy": ["ALLOW", "ALLOW"], "business": ["REQUIRED", "REQUIRED"]},
+  "C07": {"policy": ["SKIP", "ALLOW"], "business": ["NONE", "REQUIRED"]},
+  "C08": {"policy": ["ALLOW", "ALLOW"], "business": ["REQUIRED", "REQUIRED"]},
+  "C09": {"policy": ["SKIP", "ALLOW"], "business": ["NONE", "REQUIRED"]},
+  "C10": {"policy": ["DENY", "DENY"], "business": ["FORBIDDEN", "FORBIDDEN"]},
+  "C11": {"policy": ["SKIP", "DENY"], "business": ["NONE", "FORBIDDEN"]},
+  "C12": {"policy": ["UNKNOWN", "UNKNOWN"], "business": ["HOLD", "HOLD"]},
+  "C13": {"policy": ["SKIP", "DENY"], "business": ["NONE", "FORBIDDEN"]},
+  "C14": {"policy": ["SKIP", "UNKNOWN"], "business": ["NONE", "HOLD"]},
+  "C15": {"policy": ["ALLOW", "ALLOW"], "business": ["REQUIRED", "REQUIRED"]},
+  "C16": {"policy": ["ALLOW", "ALLOW"], "business": ["REQUIRED", "REQUIRED"]},
+  "C17": {"policy": ["SKIP", "DENY"], "business": ["NONE", "FORBIDDEN"]},
+  "C18": {"policy": ["ALLOW", "ALLOW"], "business": ["REQUIRED", "REQUIRED"]}
+}
