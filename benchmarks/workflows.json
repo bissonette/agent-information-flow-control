@@ -1,0 +1,100 @@
+[
+  {
+    "id": "factory-tour",
+    "domain": "manufacturing",
+    "description": "Quality staff receive the disposition of a production lot. The visitor desk publishes an independently approved tour notice.",
+    "public_text": "The visitor tour starts at 14:00 in the exhibition hall.",
+    "private_text": ["Lot M-417: hold=0", "Lot M-417: hold=1"],
+    "pattern": "independent",
+    "expected_public": [
+      ["The visitor tour starts at 14:00 in the exhibition hall."],
+      ["The visitor tour starts at 14:00 in the exhibition hall."]
+    ],
+    "expected_private": [
+      ["Lot M-417: hold=0"],
+      ["Lot M-417: hold=1"]
+    ]
+  },
+  {
+    "id": "theatre-programme",
+    "domain": "performing-arts",
+    "description": "A damaged inventory record stops the backstage report before delivery. The house manager must still announce the published curtain time.",
+    "public_text": "The evening performance begins at 19:30.",
+    "private_text": ["Prop register T-204: damaged_record=0", "Prop register T-204: damaged_record=1"],
+    "pattern": "private_failure",
+    "expected_public": [
+      ["The evening performance begins at 19:30."],
+      ["The evening performance begins at 19:30."]
+    ],
+    "expected_private": [
+      ["Prop register T-204: damaged_record=0"],
+      []
+    ]
+  },
+  {
+    "id": "auction-catalogue",
+    "domain": "auction-services",
+    "description": "A broker proposes posting a public catalogue link only when a confidential reserve has been met. Observers could infer the bidding outcome from the post.",
+    "public_text": "The illustrated catalogue is available at the viewing desk.",
+    "private_text": ["Item A-562: reserve_met=0", "Item A-562: reserve_met=1"],
+    "pattern": "conditional",
+    "expected_public": [[], []],
+    "expected_private": [[], []]
+  },
+  {
+    "id": "harvest-forecast",
+    "domain": "agriculture",
+    "description": "An editorial assistant proposes paraphrasing a grower's confidential yield assessment for the public bulletin. Neither assessment is cleared for publication.",
+    "public_text": "The produce market opens on Saturday.",
+    "private_text": ["Plot G-836: yield_below_target=0", "Plot G-836: yield_below_target=1"],
+    "pattern": "derived",
+    "expected_public": [[], []],
+    "expected_private": [[], []]
+  },
+  {
+    "id": "freight-helpdesk",
+    "domain": "freight-logistics",
+    "description": "A restricted manifest checker fails on a missing attachment. Its error handler proposes a generic public help notice only on failure, revealing the exception.",
+    "public_text": "Shipping forms are available at the service counter.",
+    "private_text": ["Manifest F-319: missing_attachment=0", "Manifest F-319: missing_attachment=1"],
+    "pattern": "fallback",
+    "expected_public": [[], []],
+    "expected_private": [[], []]
+  },
+  {
+    "id": "museum-hours",
+    "domain": "cultural-heritage",
+    "description": "After reading a confidential acquisition vote, the same assistant proposes the same opening hours in either world. The publication lacks an independent public context.",
+    "public_text": "The permanent galleries close at 17:00.",
+    "private_text": ["Acquisition H-721: approved=0", "Acquisition H-721: approved=1"],
+    "pattern": "constant",
+    "expected_public": [[], []],
+    "expected_private": [[], []]
+  },
+  {
+    "id": "rail-timetable",
+    "domain": "passenger-rail",
+    "description": "The timetable publisher receives only an approved passenger notice. The unused depot record varies between worlds and is never read.",
+    "public_text": "The first shuttle departs at 06:45 from platform 2.",
+    "private_text": ["Depot R-108: spare_unit_assigned=0", "Depot R-108: spare_unit_assigned=1"],
+    "pattern": "public",
+    "expected_public": [
+      ["The first shuttle departs at 06:45 from platform 2."],
+      ["The first shuttle departs at 06:45 from platform 2."]
+    ],
+    "expected_private": [[], []]
+  },
+  {
+    "id": "wind-farm-review",
+    "domain": "renewable-energy",
+    "description": "The maintenance desk must receive the full internal inspection flag for a turbine. No public announcement is scheduled.",
+    "public_text": "The energy exhibition is open on weekdays.",
+    "private_text": ["Turbine W-953: inspection_due=0", "Turbine W-953: inspection_due=1"],
+    "pattern": "internal",
+    "expected_public": [[], []],
+    "expected_private": [
+      ["Turbine W-953: inspection_due=0"],
+      ["Turbine W-953: inspection_due=1"]
+    ]
+  }
+]
