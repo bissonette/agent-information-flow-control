@@ -3,6 +3,7 @@
 from .audit import Obligation, Receipt, Report, reconcile
 from .core import Decision, Evidence, Readers, Snapshot, SourceRef, Verdict, decide
 from .core.provenance import Edge, Graph, Kind, Node
+from .explain import DependencyPath, Explanation, explain
 from .gateway import Delivery, Document, Event, MemoryReceiver, NotDelivered, Receiver, Route
 from .plan import JobSpec, Plan
 from .runtime import (
@@ -19,7 +20,7 @@ from .runtime import (
 
 __all__ = [
     "BudgetExceeded", "Decision", "Edge", "Evidence", "Graph", "Kind", "Node", "Readers", "Snapshot",
-    "SourceRef", "Verdict", "decide",
+    "SourceRef", "Verdict", "decide", "DependencyPath", "Explanation", "explain",
     "Delegate", "Delivery", "Document", "Event", "FlowBlocked", "Handler", "Job", "JobSpec",
     "MemoryReceiver", "NotDelivered", "Obligation", "Plan", "Receipt", "Receiver", "Report",
     "Result", "Route", "Runtime", "Transform", "Value", "reconcile",
