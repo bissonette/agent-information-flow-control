@@ -1,0 +1,54 @@
+# Paired runtime checks
+
+Install the package from the repository root with `python -m pip install -e .`.
+Run the suite from the same directory so Python can import the design lab.
+
+```bash
+python -m benchmarks.paired
+python -m benchmarks.paired --case T16
+python -m benchmarks.paired --json
+```
+
+All inputs are fictional. The JSON report includes the synthetic message bodies
+the in-memory receiver accepted. No network service, model or API key is needed.
+
+## What the checks measure
+
+Each case builds the same plan twice in separate runtimes. Only the private
+input changes. T06, T09 and T10 repeat identical inputs as controls. The
+workflow calls the package API, then compares its results with the business
+oracle in [ifc_lab.py](../ifc_lab.py). That file also supplies the case list
+and a finite universe for comparing symbolic public audiences. The runtime
+checks never invoke its simulator.
+
+- **Delivery** checks the full ordered sequence of route, audience and text.
+  Missing, duplicate or wrong messages count as mismatches.
+- **Decision** distinguishes an explicit denial, incomplete evidence and a
+  skipped proposal. A crash before dispatch cannot satisfy a denial check.
+- **Failure** verifies the exact set of failed jobs. T16 injects a private
+  failure in the second world and requires the public task to complete once
+  in both worlds.
+- **Audit** reconciles planned effects with receiver confirmations.
+- **Pair** compares the events observable by recipients without access to the
+  varied bit. An authorized private report may legitimately differ.
+
+The command exits with status 1 if any check fails. `passing_runs` counts
+individual outcomes. Check `divergent_pairs` separately to see whether a
+pair of otherwise successful runs exposed different observations.
+
+## Interpreting a result
+
+T13 uses two predeclared routes and a private condition. T14 represents a
+child's failure as a returned status. T15 models the request to a remote
+provider as an outbound text delivery. T17 delegates a fixed template with
+no explicit arguments after a private decision.
+
+T19 demonstrates why matching public traces alone would be insufficient.
+Sending a constant selected in a protected context can violate the policy in
+both worlds even if observers see identical messages. Conversely, blocking
+every message would conceal a bit while dropping required work.
+
+These are deterministic regression examples with at most one expected delivery
+per run. They cannot establish noninterference for arbitrary programs or
+measure leakage rates in production. The five modes in the standalone lab
+are separate simulation baselines.
